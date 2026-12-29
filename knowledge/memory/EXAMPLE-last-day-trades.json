@@ -1,0 +1,6 @@
+{
+  "_comment": "EXAMPLE only. This shows the shape of data/memory/last-day-trades.json (closed trades from the last trading day). Do not copy example numbers as real results. To seed your own notes, copy a file named last-day-trades.json into knowledge/memory/ before first start.",
+  "date_ny": "2026-01-15",
+  "updated_at": "2026-01-15T21:05:00.000Z",
+  "trades": []
+}

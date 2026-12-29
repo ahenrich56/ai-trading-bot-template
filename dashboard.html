@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vest Bot · Stage 3 Dashboard</title>
+<style>
+  :root {
+    --bg: #070b10; --panel: #0d141c; --panel2: #0a1017; --line: #1d2a39; --line2: #263648;
+    --text: #e6edf5; --sub: #9fb0c3; --muted: #6c7f94; --yellow: #facc15; --green: #22c55e;
+    --green-soft: #86efac; --red: #f43f5e; --red-soft: #fda4af; --blue: #38bdf8; --blue-soft: #7dd3fc;
+    --orange: #fb923c; --mono: "JetBrains Mono", "Consolas", monospace;
+    --sans: "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; line-height: 1.45; }
+  a { color: var(--blue-soft); }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 0 22px 48px; }
+  header.top { border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #0e1722, #090e14); }
+  .top-inner { max-width: 1320px; margin: 0 auto; padding: 16px 22px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .logo { width: 34px; height: 34px; border-radius: 9px; background: var(--yellow); color: #141003; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex: none; }
+  .brand { display: flex; flex-direction: column; gap: 1px; }
+  .brand h1 { margin: 0; font-size: 17px; font-weight: 800; }
+  .brand .sub { font-size: 11.5px; color: var(--sub); }
+  .tag { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 800; letter-spacing: 0.05em; border: 1px solid var(--line2); background: #141e2a; color: var(--sub); white-space: nowrap; }
+  .tag.green { border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.1); color: var(--green-soft); }
+  .tag.red { border-color: rgba(244,63,94,0.45); background: rgba(244,63,94,0.1); color: var(--red-soft); }
+  .tag.yellow { border-color: rgba(250,204,21,0.45); background: rgba(250,204,21,0.12); color: #fde047; }
+  .tag.blue { border-color: rgba(56,189,248,0.35); background: rgba(56,189,248,0.1); color: var(--blue-soft); }
+  .tag.test { border-color: rgba(251,146,60,0.5); background: rgba(251,146,60,0.12); color: #fdba74; }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .srv { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--sub); }
+  .srv::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .srv.online::before { background: #4ade80; box-shadow: 0 0 8px rgba(74,222,128,0.6); }
+  .srv.offline { color: var(--red-soft); } .srv.offline::before { background: #fb7185; }
+  button.btn { height: 30px; padding: 0 12px; border-radius: 7px; border: 1px solid var(--line2); background: #141e2a; color: var(--text); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+  button.btn:hover { background: #1b2838; }
+  #updated { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .banner { margin-top: 16px; padding: 10px 13px; border-radius: 8px; border: 1px solid rgba(244,63,94,0.45); background: rgba(244,63,94,0.08); color: var(--red-soft); font-size: 12px; }
+  .banner code { font-family: var(--mono); background: rgba(0,0,0,0.3); padding: 1px 5px; border-radius: 4px; }
+  .stats { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 10px; margin: 18px 0; }
+  .stat { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 11px 13px; min-width: 0; }
+  .stat .k { font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+  .stat .v { font-size: 20px; font-weight: 750; letter-spacing: -0.01em; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat .v.small { font-size: 13.5px; padding: 3px 0; }
+  .stat .v.green { color: var(--green-soft); } .stat .v.red { color: var(--red-soft); } .stat .v.yellow { color: #fde047; }
+  .stat .s { font-size: 10.5px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); margin-top: 16px; overflow: hidden; }
+  .card-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding: 13px 16px 11px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #101a25, #0d141c); }
+  .card-head h2 { margin: 0; font-size: 14px; font-weight: 750; }
+  .card-head p { margin: 0; font-size: 11.5px; color: var(--sub); }
+  .card-head .right { margin-left: auto; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .card-body { padding: 13px 16px 16px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+  .box { border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); padding: 10px 12px; min-width: 0; }
+  .box h3 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .box pre { margin: 0; font-family: var(--mono); font-size: 10.5px; color: #c7d4e3; white-space: pre-wrap; word-break: break-word; max-height: 190px; overflow: auto; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 12px; margin: 0; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; color: #d6e0ec; word-break: break-word; }
+  ul.checklist { margin: 0; padding: 0; list-style: none; font-size: 11.5px; line-height: 1.5; }
+  ul.checklist li { padding: 3px 0; border-bottom: 1px dashed rgba(38,54,72,0.6); }
+  ul.checklist li:last-child { border-bottom: 0; }
+  ul.checklist li.ok b { color: #4ade80; } ul.checklist li.bad b { color: #fb7185; } ul.checklist li.bad { color: #fecdd3; }
+  .table-wrap { border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; background: var(--panel2); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; padding: 8px 10px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: #0f1721; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 8px 10px; border-bottom: 1px solid #141f2b; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  th.r, td.r { text-align: right; white-space: nowrap; }
+  td .sub { display: block; font-size: 10px; color: var(--muted); margin-top: 1px; }
+  .val-null { color: #4b5c70; } .val-vest { color: var(--blue-soft); }
+  .pill { display: inline-flex; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; border: 1px solid var(--line2); background: #141e2a; color: var(--sub); white-space: nowrap; }
+  .pill.trade { color: var(--green-soft); border-color: rgba(34,197,94,0.35); background: rgba(34,197,94,0.08); }
+  .pill.skip { color: var(--red-soft); border-color: rgba(244,63,94,0.35); background: rgba(244,63,94,0.08); }
+  .pill.test { color: #fdba74; border-color: rgba(251,146,60,0.45); background: rgba(251,146,60,0.1); }
+  .pill.dry { color: var(--blue-soft); border-color: rgba(56,189,248,0.4); background: rgba(56,189,248,0.1); }
+  .pill.funded { color: var(--green-soft); border-color: rgba(34,197,94,0.35); background: rgba(34,197,94,0.08); }
+  .empty { padding: 22px 16px; text-align: center; color: var(--sub); font-size: 12px; line-height: 1.6; }
+  .alerts { display: flex; flex-direction: column; gap: 14px; }
+  .alert { border: 1px solid var(--line); border-left: 3px solid var(--blue); border-radius: 10px; background: var(--panel2); overflow: hidden; }
+  .alert.test { border-left-color: var(--orange); }
+  .alert-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 13px 8px; }
+  .alert-when { font-family: var(--mono); font-size: 11.5px; color: var(--sub); margin-right: auto; }
+  .alert-id { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .alert-main { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 10px 18px; padding: 0 13px 10px; }
+  .alert-title { font-size: 16px; font-weight: 750; color: #f1f5f9; display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+  .alert-title .lvl { font-family: var(--mono); color: var(--yellow); font-size: 15px; }
+  .alert .kv { margin-top: 5px; font-size: 11.5px; }
+  .candle-box { grid-column: 1 / -1; border: 1px solid var(--line); border-radius: 7px; background: #080d13; padding: 7px 10px; display: flex; flex-wrap: wrap; gap: 4px 16px; font-family: var(--mono); font-size: 11px; color: #b9c7d8; }
+  .candle-box b { color: #f1f5f9; font-weight: 600; } .candle-box .up { color: var(--green-soft); } .candle-box .down { color: var(--red-soft); }
+  .charts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; padding: 0 13px 13px; }
+  .chart-card { border: 1px solid var(--line); border-radius: 8px; background: #070b10; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: inherit; }
+  .chart-card:hover { border-color: #3b556f; }
+  .chart-card .imgwrap { aspect-ratio: 1280 / 740; background: #080c11; overflow: hidden; }
+  .chart-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .chart-card .cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; font-size: 10.5px; color: var(--sub); border-top: 1px solid var(--line); }
+  .chart-card .cap b { color: var(--yellow); font-weight: 700; letter-spacing: 0.04em; }
+  .chart-card .cap .fn { font-family: var(--mono); font-size: 9.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .no-charts { grid-column: 1 / -1; padding: 9px 10px; border: 1px dashed rgba(244,63,94,0.4); border-radius: 7px; color: var(--red-soft); font-size: 11.5px; background: rgba(244,63,94,0.05); }
+  .decision-box { margin: 0 13px 10px; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--line); background: #080d13; font-size: 11.5px; color: #c7d4e3; }
+  .decision-box.trade { border-color: rgba(34,197,94,0.35); } .decision-box.skip { border-color: rgba(244,63,94,0.28); }
+  .decision-box .reason { color: #9fb0c3; margin-top: 3px; }
+  .decision-box pre { margin: 6px 0 0; padding: 6px; border-radius: 5px; background: rgba(0,0,0,0.35); white-space: pre-wrap; word-break: break-word; max-height: 160px; overflow: auto; font-family: var(--mono); font-size: 10px; color: #b9c7d8; }
+  .decision-box details summary { cursor: pointer; color: var(--blue-soft); font-size: 10.5px; margin-top: 5px; }
+  .pending-note { padding: 0 13px 12px; font-size: 11px; color: var(--sub); }
+  .rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px 24px; }
+  .rules-grid p { margin: 0; font-size: 12px; color: var(--sub); line-height: 1.55; }
+  .rules-grid b { color: var(--text); font-weight: 600; }
+  footer { margin-top: 22px; color: var(--muted); font-size: 11px; text-align: center; line-height: 1.6; }
+  footer .mono { color: var(--sub); }
+  .fwd-table td.rule-cell { white-space: normal; min-width: 150px; }
+  .fwd-table td.rule-cell .sub { display: block; font-size: 10px; color: var(--muted); margin-top: 1px; }
+  .fwd-table td.rule-cell .pill { margin-left: 4px; }
+  @media (max-width: 700px) {
+    .fwd-table thead { display: none; }
+    .fwd-table, .fwd-table tbody, .fwd-table tr, .fwd-table td { display: block; width: 100%; }
+    .fwd-table tr { border-bottom: 1px solid var(--line); padding: 6px 0; }
+    .fwd-table tr:last-child { border-bottom: 0; }
+    .fwd-table td { border: 0; padding: 3px 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; text-align: right; white-space: normal; }
+    .fwd-table td::before { content: attr(data-label); color: var(--muted); font-family: var(--sans); font-size: 11px; text-align: left; }
+    .fwd-table td.rule-cell { display: block; text-align: left; font-size: 13px; padding: 4px 10px 5px; }
+    .fwd-table td.rule-cell::before { display: none; }
+  }
+  .stats { grid-template-columns: repeat(7, minmax(0,1fr)); }
+  @media (max-width: 1280px) { .stats { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+  @media (max-width: 1080px) { .stats { grid-template-columns: repeat(3, minmax(0,1fr)); } .grid3, .grid2 { grid-template-columns: 1fr; } }
+  @media (max-width: 820px) { .alert-main { grid-template-columns: 1fr; } .charts { grid-template-columns: 1fr; } .rules-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .wrap { padding: 0 12px 36px; } .top-inner { padding: 12px; } .stats { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="logo">VB</div>
+    <div class="brand">
+      <h1>Vest Opening Bot · Stage 3</h1>
+      <div class="sub">NAS100-PERP (NDX-USD-PERP) on Vest · model decisions · memory · scorecard · Account B: 20% power size rule · Account A + paper: fixed $5 base risk × confidence (1x/1.5x/2x, up to $10) · Account B floor $995 (legacy route) · Account A floor = baseline (zero drawdown), auto-disarm OFF · Vest B sim route: 5m paper takes → real Vest tickets on Account B only, floor $990, risk = 0.5 × room incl. fees + slippage</div>
+    </div>
+    <span id="mode-tag" class="tag red">LOADING…</span>
+    <div class="top-right">
+      <span id="srv" class="srv">Checking server…</span>
+      <span id="updated">—</span>
+      <a class="btn" href="/memory" style="display:inline-flex;align-items:center;text-decoration:none">Trading memory →</a>
+      <button id="refresh" class="btn" type="button">Refresh</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="offline" class="banner" hidden>
+    Cannot reach the local server. Start it with <code>node server.mjs</code> in the project folder, then keep this page open.
+  </div>
+
+  <section class="stats" aria-label="Summary">
+    <div class="stat"><div class="k">Trading status</div><div class="v small" id="st-mode">—</div><div class="s" id="st-mode-sub">—</div></div>
+    <div class="stat"><div class="k">Account B live equity</div><div class="v" id="st-equity">—</div><div class="s" id="st-equity-sub">sim floor $990 · legacy floor $995 · no day stop, no hard stop</div></div>
+    <div class="stat"><div class="k">Vest B sim route</div><div class="v small" id="st-simB">—</div><div class="s" id="st-simB-sub">paper take → real ticket on Account B only · floor $990 · risk inside room</div></div>
+    <div class="stat"><div class="k">Live risk / trade</div><div class="v" id="st-risk">—</div><div class="s" id="st-risk-sub">Account B: 20% power · Account A + paper: $5 base × confidence (1x/1.5x/2x)</div></div>
+    <div class="stat"><div class="k">Model</div><div class="v small" id="st-model">—</div><div class="s" id="st-model-sub">—</div></div>
+    <div class="stat"><div class="k">Real win rate</div><div class="v" id="st-winrate">—</div><div class="s" id="st-winrate-sub">test trades excluded</div></div>
+    <div class="stat"><div class="k">Average R</div><div class="v" id="st-avgr">—</div><div class="s" id="st-avgr-sub">closed real trades</div></div>
+    <div class="stat"><div class="k">Alerts / decisions</div><div class="v" id="st-alerts">—</div><div class="s" id="st-alerts-sub">journal lines</div></div>
+  </section>
+
+  <section class="card" aria-label="Live Account B">
+    <div class="card-head">
+      <h2>Live trading — Account B (Funded) + Vest B sim route</h2>
+      <p>Real orders go only to Vest Account B through the signed-in Vest tab. Vest B sim route (2026-12-26): every 5m paper TAKE becomes a real Vest ticket on Account B ONLY (hard block on Account A), with entry + SL + TP set at entry, sized to fit B's room above floor $990 (Vest max_drawdown_limit) with fees and slippage included. One live trade at a time; paper calls keep recording for learning. STOP disarms live trading and the sim route at once and NEVER flattens positions.</p>
+      <span class="right" id="live-meta"></span>
+    </div>
+    <div class="card-body">
+      <div class="grid2">
+        <div class="box"><h3>Account B facts</h3><pre id="live-account">—</pre></div>
+        <div class="box"><h3>Live state</h3><pre id="live-state">—</pre></div>
+        <div class="box" style="grid-column:1/-1"><h3>Vest B sim route (5m paper takes → real tickets on Account B only)</h3><pre id="simB-box">—</pre></div>
+        <div class="box" style="grid-column:1/-1"><h3>Live limits (hard caps in code)</h3><pre id="live-limits">—</pre></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button id="live-stop" class="btn" type="button" style="background:#7f1d1d;color:#fff;border-color:#ef4444">STOP / DISARM live trading (never flattens)</button>
+        <span id="live-stop-msg" class="sub"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Live Account A">
+    <div class="card-head">
+      <h2>Live trading — Account A (Funded, auto-disarm OFF)</h2>
+      <p>Same bot, same signals, same entry/stop/target rules as Account B. New live Account A trades use fixed $5 base risk per trade scaled by the bot's own confidence: base 1x ($5) on a normal pass; strong 1.5x ($7.50) when setup_weight >= 1.15 and trend_5m agrees with the side; very strong 2x ($10) when setup_weight >= 1.5 (top of the learned 0.5-1.5 score range), side_weight > 1.0, planned_r <= 1.0R and trend_5m agrees with the side. lots = risk$ / stop distance in points (1 lot = $1/point), rounded DOWN to Vest's 0.0001 lot step; converted to order value = lots x entry, margin = order value / 50x and Vest percent slider = order value / (50 x equity) x 100. Wider stop = smaller lot, narrower stop = bigger lot, equal dollar risk for the same multiplier. Size below Vest's minimum lot 0.0001, or risk at stop > room = log and skip (the room guard skips; it never cuts the risk down; room uses Vest max_drawdown_limit, not the stored floor). No per-trade risk cap. One live trade on Account A (separate from Account B; both can hold a trade at the same time). Baseline and floor are stored at the current equity (zero drawdown). Auto-disarm on equity/drawdown is OFF: Account A keeps trading until the operator disarms it by hand. No Account B day stop, hard stop or $995 floor on Account A. Manual phone trades on Account A are never touched; a manual position blocks new bot trades on Account A.</p>
+      <span class="right" id="liveA-meta"></span>
+    </div>
+    <div class="card-body">
+      <div class="grid2">
+        <div class="box"><h3>Account A state</h3><pre id="liveA-state">—</pre></div>
+        <div class="box"><h3>Account A limits (auto-disarm OFF, zero-drawdown floor)</h3><pre id="liveA-limits">—</pre></div>
+        <div class="box" style="grid-column:1/-1"><h3>Account A arming checks (separate from Account B)</h3><pre id="liveA-checks">—</pre></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Arming and proofs">
+    <div class="card-head">
+      <h2>Arming gate &amp; proofs</h2>
+      <p>Server-side gate: Account B (Funded) can only be ARMED when every check below passes. Default is NOT ARMED / paper mode.</p>
+      <span class="right" id="proof-meta"></span>
+    </div>
+    <div class="card-body">
+      <div class="grid2">
+        <div>
+          <ul id="arming-list" class="checklist"><li>Loading…</li></ul>
+        </div>
+        <div class="grid2" style="grid-template-columns:1fr 1fr">
+          <div class="box"><h3>Order-path proof (test)</h3><pre id="proof-order">—</pre></div>
+          <div class="box"><h3>Dry-run payload (sent nothing)</h3><pre id="proof-dryrun">—</pre></div>
+          <div class="box" style="grid-column:1/-1"><h3>Pending alert / chat decision</h3><pre id="pending-alert-box">—</pre></div>
+          <div class="box" style="grid-column:1/-1"><h3>Model status / last call</h3><pre id="proof-model">—</pre></div>
+        </div>
+      </div>
+      <div class="box" style="margin-top:12px"><h3>Hard caps in code</h3><pre id="caps-box">—</pre></div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Memory">
+    <div class="card-head">
+      <h2>Memory bank</h2>
+      <p><span class="mono">data/memory/</span> · daily summary (16:05 ET after the 16:00 ET day reset) · super summary (rebuilt at START) · last day's trades. All three are sent in every model prompt with rules.md. Your rules start from <span class="mono">knowledge/rules.md</span> (or <span class="mono">knowledge/rules.EXAMPLE.md</span>) and are copied to <span class="mono">data/rules.md</span> on first start. Trading memory also lives in an Obsidian vault: <span class="mono">VestBotVault</span> (or <span class="mono">VEST_BOT_VAULT</span>) · open that folder as a vault in Obsidian (start with <span class="mono">Home.md</span>). The bot writes and updates the notes by itself. <a href="/memory">Trading memory page →</a></p>
+      <p style="margin-top:8px"><b>Phone access:</b> the server listens on <span class="mono">127.0.0.1</span> only. To reach the dashboard or <span class="mono">/memory</span> from a phone, share it through your own private tunnel (for example Tailscale Serve or a LAN proxy) and keep that tunnel private to your own devices.</p>
+      <span class="right" id="memory-meta"></span>
+    </div>
+    <div class="card-body">
+      <div class="grid3">
+        <div class="box"><h3>Daily summary</h3><pre id="mem-daily">—</pre></div>
+        <div class="box"><h3>Super summary</h3><pre id="mem-super">—</pre></div>
+        <div class="box"><h3>Last day's trades</h3><pre id="mem-last">—</pre></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Paper calls">
+    <div class="card-head">
+      <h2>Paper calls &amp; scoreboard (no real orders)</h2>
+      <p>Every alert decision and every closed 5-minute bar is logged as a paper call in <span class="mono">data/paper-calls.jsonl</span> and scored from real 1m NDX-USD-PERP candles. Paper mode has NO trade limits (unlimited trades/day, concurrent trades, 24/7). The 5-minute loop runs by itself on the server. Target rule (5m paper and live Account A): nearest round 25 beyond entry, snapped to 0.25, at least 0.5R away (next round 25 out if closer; no 1.5R cap); stop 1.5x ATR unchanged; Account B target unchanged. Win = target first (+planned R), loss = stop first (-1R), flat = neither before the 24h time limit (0R). Each closed trade gets a snapshot, MFE/MAE and an auto-review. <a href="/memory">Open the trading memory dashboard →</a> · Obsidian vault: <span class="mono">VestBotVault</span> (or <span class="mono">VEST_BOT_VAULT</span>) · Summary file: <span class="mono">review/vest-bot-paper-calls.md</span></p>
+      <span class="right" id="paper-meta"></span>
+    </div>
+    <div class="card-body" id="paper-body"></div>
+  </section>
+
+  <section class="card" aria-label="BTC trend forward paper rules">
+    <div class="card-head">
+      <h2>BTC trend forward paper rules — every passed rule (no real orders)</h2>
+      <p>One paper-only forward runner for the nine passed BTC trend rules beside ema-02: R1 (4h EMA 50/200 regime), R3 (1h EMA 50/200 regime), R4 (1h SMA 50/200 regime), R5 (daily close &gt; SMA20), R6 (daily close &gt; SMA28), R7 (4h close &gt; SMA120), R8 (4h close &gt; SMA168), R9 (4h EMA 50/200 cross, long/short, always in market) and R10 (1h EMA 50/200 cross, long/short, always in market). Read-only Vest BTC-PERP klines, closed-bar signal, next-bar open fill, cost 0.0001 per side; no stops or targets. Each rule keeps its own record file, journal tag, paper strategy line and stats block. The 60-session counter is 60 days per rule: 4h = 360 bars, 1h = 1440 bars, daily = 60 bars. Runner: <span class="mono">tools/btc-trend-forward.mjs</span>. No orders, no live branch.</p>
+      <span class="right" id="trend-meta">—</span>
+    </div>
+    <div class="card-body" id="trend-body"><div class="empty">Loading…</div></div>
+  </section>
+
+  <section class="card" aria-label="ema-02 forward paper test">
+    <div class="card-head">
+      <h2>ema-02 forward paper test — BTC 4h (no real orders)</h2>
+      <p>Forward paper run of the validated ema-02 rule: EMA(20)/EMA(50) cross on the closed 4h BTC-PERP bar (Vest klines, the same gateway the bot uses), entry at the next bar open, stop 3×ATR14 at the signal bar (gap fills at the open), exit on the opposite cross at the next bar open (no fixed target), cost 0.0001 per side, one position at a time, long and short. The runner only watches and writes files: <span class="mono">tools/ema-02-forward.mjs</span> → <span class="mono">data/ema-02-forward.jsonl</span> (one row per closed 4h bar, also with no signal). Signals and closed trades go to <span class="mono">journal.jsonl</span> and closed trades to <span class="mono">paper-calls.jsonl</span> with tag <span class="mono">ema-02</span>. The 60-session check needs 60 days (360 closed 4h bars). No orders, no live branch.</p>
+      <span class="right" id="ema02-meta">—</span>
+    </div>
+    <div class="card-body" id="ema02-body"></div>
+  </section>
+
+  <section class="card" aria-label="Scorecard">
+    <div class="card-head">
+      <h2>Scorecard &amp; decisions</h2>
+      <p>Every alert, the model's answer, execution and outcome, with running win rate and average R. <span class="mono">scorecard.json</span></p>
+      <span class="right" id="score-meta"></span>
+    </div>
+    <div class="card-body" id="scorecard-body"></div>
+  </section>
+
+  <section class="card" aria-label="Accounts">
+    <div class="card-head">
+      <h2>Accounts</h2>
+      <p>Read from Vest by the panel or added by hand. Account B (Funded) trades live with one boundary: the $995 drawdown floor (no day stop, no hard stop) and the 20% power size rule cut to fit room. Account A (Funded) trades live with auto-disarm on equity/drawdown OFF: its baseline and floor are stored at the current equity (zero drawdown) and it keeps trading until the operator disarms it by hand, with fixed $5 base risk per trade scaled by confidence (1x/1.5x/2x, up to $10). Manual phone trades on Account A are left alone.</p>
+      <span class="right" id="accounts-meta"></span>
+    </div>
+    <div class="card-body" id="accounts-body"></div>
+  </section>
+
+  <section class="card" aria-label="Alert log and saved charts">
+    <div class="card-head">
+      <h2>Alert log · decisions · outcomes · charts</h2>
+      <p>Newest first from <span class="mono">journal.jsonl</span>. Exact system/user prompt and raw model answer are stored on each alert line in the journal file.</p>
+      <span class="right" id="alerts-meta"></span>
+    </div>
+    <div class="card-body"><div id="alerts" class="alerts"></div></div>
+  </section>
+
+  <section class="card" aria-label="Rules">
+    <div class="card-head">
+      <h2>Bot framework rules in force</h2>
+      <p>Editable trading rules live in <span class="mono">data/rules.md</span> and are read fresh for every model call.</p>
+      <span class="right" id="rules-meta"></span>
+    </div>
+    <div class="card-body rules-grid" id="rules"></div>
+  </section>
+
+  <footer>
+    Data folder: <span class="mono" id="data-root">data</span> · server <span class="mono">server.mjs</span> on <span class="mono">127.0.0.1:5288</span><br>
+    Orders happen only through the signed-in Vest tab's own ticket and session. This server has no order code and holds no credentials.
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var state = null;
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(v) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return Number.isFinite(n) ? n : null; }
+  function fmtMoney(v, digits) {
+    var n = num(v);
+    if (n === null) return '<span class="val-null">—</span>';
+    var d = digits === undefined ? 2 : digits;
+    return (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function fmtPrice(v) {
+    var n = num(v);
+    if (n === null) return '—';
+    return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+  }
+  function fmtRate(v) {
+    var n = num(v);
+    return n === null ? '—' : (n * 100).toFixed(1) + '%';
+  }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function shortTime(iso) { if (!iso) return ''; var d = new Date(iso); if (isNaN(d.getTime())) return ''; return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function chartHref(rel) { return '/' + String(rel || '').replace(/^\/+/, ''); }
+  function pretty(v) { try { return JSON.stringify(v, null, 2); } catch (e) { return String(v); } }
+  function setText(id, text) { var el = document.getElementById(id); if (el) el.textContent = text == null ? '' : String(text); }
+
+  function renderAccounts(accounts) {
+    var el = document.getElementById('accounts-body');
+    var meta = document.getElementById('accounts-meta');
+    accounts = Array.isArray(accounts) ? accounts : [];
+    meta.textContent = accounts.length + ' / 10 accounts';
+    if (!accounts.length) {
+      el.innerHTML = '<div class="empty">No accounts saved yet. Sign in on Vest, open the <b>NAS100-PERP</b> trade page, click <b>Read from Vest</b> in the panel.</div>';
+      return;
+    }
+    var rows = '';
+    accounts.forEach(function (a) {
+      var type = a.type || 'Unknown';
+      var typeCls = type === 'Funded' ? 'funded' : '';
+      var bits = [a.source === 'vest' ? 'Vest' : 'Manual'];
+      if (a.status) bits.push(a.status);
+      if (a.readAt) { var st = shortTime(a.readAt); if (st) bits.push('read ' + st); }
+      rows += '<tr>' +
+        '<td class="mono">' + (a.number ? '#' + esc(a.number) : '<span class="val-null">—</span>') + '</td>' +
+        '<td><span class="pill ' + typeCls + '">' + esc(type) + '</span><span class="sub">' + esc(bits.join(' · ')) + '</span></td>' +
+        '<td class="r mono">' + fmtMoney(a.balance) + '</td>' +
+        '<td class="r mono">' + fmtMoney(a.startingBalance) + '</td>' +
+        '<td class="r mono">' + fmtMoney(a.target) + '</td>' +
+        '<td class="r mono">' + fmtMoney(a.tradeable) + '</td>' +
+        '</tr>';
+    });
+    el.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Account #</th><th>Type</th><th class="r">Saved balance</th><th class="r">Starting</th><th class="r">Target</th><th class="r">Tradeable</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function fmtR(v) { return v === null || v === undefined ? '—' : ((v >= 0 ? '+' : '') + Number(v).toFixed(2) + 'R'); }
+
+  function renderEma02(d) {
+    var el = document.getElementById('ema02-body');
+    var meta = document.getElementById('ema02-meta');
+    if (!el) return;
+    var s = d && d.stats;
+    if (!s) {
+      if (meta) meta.textContent = 'waiting for runner';
+      el.innerHTML = '<div class="empty">No ema-02 forward rows yet. The runner <span class="mono">tools/ema-02-forward.mjs</span> is not running or has not written its first closed 4h bar.</div>';
+      return;
+    }
+    var bars = Number(s.bars_logged) || 0;
+    var days = Number(s.days_logged) || 0;
+    var needBars = Number(s.bars_check) || 360;
+    var needDays = Number(s.sessions_check) || 60;
+    var pctDone = needBars ? Math.min(100, Math.floor((bars / needBars) * 100)) : 0;
+    var rule = s.rule || {};
+    if (meta) meta.textContent = 'paper only · updated ' + shortTime(s.updated_at) + ' · ' + bars + '/' + needBars + ' bars · ' + days + '/' + needDays + ' days';
+    var utcT = function (v) { if (!v) return '—'; var x = new Date(v); return isNaN(x.getTime()) ? String(v) : x.toISOString().slice(0, 16).replace('T', ' ') + 'Z'; };
+    var lines = '';
+    lines += 'Rule: EMA(' + esc(rule.fast_ema) + ')/EMA(' + esc(rule.slow_ema) + ') cross on the closed 4h BTC-PERP bar · entry next bar open · stop ' + esc(rule.stop || '3 x ATR14') + '\n';
+    lines += 'Exit: ' + esc(rule.exit || 'opposite cross at next bar open; no fixed target') + ' · cost ' + esc(rule.cost_per_side) + '/side · one position at a time, long and short · paper only, no orders\n';
+    lines += 'Started: ' + esc(utcT(s.started_at)) + ' (UTC) · warm-up bars before start: ' + esc(s.warmup_bars) + ' · runner: ' + esc((s.runner && s.runner.script) || '—') + ' (pid ' + esc((s.runner && s.runner.pid) || '—') + ', tick ' + esc((s.runner && s.runner.interval_seconds) || '—') + 's, last error: ' + esc((s.runner && s.runner.last_error) || 'none') + ', ticks ' + esc((s.runner && s.runner.ticks) || 0) + ')\n';
+    lines += '60-session check: ' + bars + ' of ' + needBars + ' closed 4h bars · ' + days + ' of ' + needDays + ' days on record (' + pctDone + '%) — ' + (days >= needDays ? 'CHECK COMPLETE' : 'in progress, ' + (needDays - days) + ' more days needed') + '\n';
+    var lb = s.last_bar;
+    lines += 'Last closed bar: ' + (lb ? esc(utcT(lb.bar_open_at)) + ' → ' + esc(utcT(lb.bar_close_at)) + ' · O ' + lb.open + ' H ' + lb.high + ' L ' + lb.low + ' C ' + lb.close + ' · EMA20 ' + lb.ema20 + ' / EMA50 ' + lb.ema50 + ' · ATR14 ' + lb.atr14 + ' · ' + esc(lb.note || '') : '—') + '\n';
+    lines += 'Next bar closes: ' + esc(utcT(s.next_bar_close_at)) + ' · signals so far: ' + esc(s.signals || 0) + '\n';
+    lines += 'Open position: ' + (s.open_trade ? s.open_trade.side.toUpperCase() + ' from ' + s.open_trade.entry + ' (stop ' + s.open_trade.stop + ', entered ' + utcT(s.open_trade.entry_bar_open_at) + ') · marked ' + fmtR(s.open_trade.unrealized_r_gross) + ' at ' + s.open_trade.last_close + ' (not counted until closed)' : 'flat') + (s.pending_signal ? ' · signal waiting for the next bar open: ' + s.pending_signal.side.toUpperCase() : '') + '\n';
+    lines += 'Closed trades: ' + (s.closed_trades || 0) + ' · win rate: ' + (s.win_rate === null || s.win_rate === undefined ? '—' : (s.win_rate * 100).toFixed(1) + '%') + ' (' + (s.wins || 0) + 'W / ' + (s.losses || 0) + 'L) · net R: ' + fmtR(s.total_r) + ' · avg R: ' + fmtR(s.avg_r) + ' · max drawdown: ' + (s.max_dd_r === null || s.max_dd_r === undefined ? '—' : Number(s.max_dd_r).toFixed(2) + 'R') + ' · net points: ' + (s.total_points_usdt === null || s.total_points_usdt === undefined ? '—' : (s.total_points_usdt >= 0 ? '+' : '') + s.total_points_usdt + ' USDT per 1 BTC');
+    var rowHtml = '';
+    (s.recent_rows || []).slice().reverse().forEach(function (r) {
+      var when = utcT(r.bar_open_at || r.signal_bar_open_at || r.entry_bar_open_at);
+      var what = '';
+      if (r.kind === 'bar') {
+        what = 'bar · O ' + r.open + ' H ' + r.high + ' L ' + r.low + ' C ' + r.close + ' · EMA20 ' + r.ema20 + ' / EMA50 ' + r.ema50 + ' / ATR14 ' + r.atr14 + (r.cross ? ' · CROSS ' + String(r.cross).replace('cross_', '') + ' → ' + r.signal : ' · no cross') + (r.position_after ? ' · position after: ' + r.position_after : ' · flat');
+      } else if (r.kind === 'signal') {
+        what = 'SIGNAL ' + String(r.side).toUpperCase() + ' (' + r.action + ') for the next bar open · bar close ' + r.bar_close + ' · EMA20 ' + r.ema20 + ' / EMA50 ' + r.ema50 + ' · risk ' + r.risk_points;
+      } else if (r.kind === 'trade_open') {
+        what = 'OPEN ' + String(r.side).toUpperCase() + ' at ' + r.entry + ' · stop ' + r.stop + ' · risk ' + r.risk_points;
+      } else if (r.kind === 'trade_close') {
+        what = 'CLOSE ' + String(r.side).toUpperCase() + ' ' + r.entry + ' → ' + r.exit + ' (' + r.exit_reason + ') · ' + fmtR(r.r) + ' · ' + (r.points >= 0 ? '+' : '') + r.points + ' USDT per 1 BTC';
+      } else {
+        what = String(r.kind || '');
+      }
+      rowHtml += '<tr><td class="mono">' + esc(when) + '</td><td>' + esc(r.kind) + '</td><td>' + esc(what) + '</td><td>' + esc(r.note || '') + '</td></tr>';
+    });
+    if (!rowHtml) rowHtml = '<tr><td colspan="4" class="val-null">No rows yet.</td></tr>';
+    el.innerHTML = '<div class="box" style="margin-bottom:12px"><h3>ema-02 forward stats (paper only, tag ema-02)</h3><pre>' + esc(lines) + '</pre></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>When (UTC)</th><th>Row</th><th>What it shows</th><th>Note</th></tr></thead><tbody>' + rowHtml + '</tbody></table></div>' +
+      '<div class="sub" style="margin-top:6px">Record: <span class="mono">data/ema-02-forward.jsonl</span> · stats: <span class="mono">data/ema-02-forward-stats.json</span> · journal rows tagged <span class="mono">ema-02</span> · closed trades also in <span class="mono">paper-calls.jsonl</span> under <span class="mono">strategy_name=ema-02</span>. No orders; the live bot, rules.md, the brain and TradingView are not touched.</div>';
+  }
+
+  function renderTrendForward(d) {
+    var el = document.getElementById('trend-body');
+    var meta = document.getElementById('trend-meta');
+    if (!el) return;
+    var rows = d && Array.isArray(d.rows) ? d.rows : [];
+    if (meta) meta.textContent = d && d.updated_at ? 'paper only · updated ' + shortTime(d.updated_at) : 'paper only';
+    if (!rows.length) { el.innerHTML = '<div class="empty">No forward stats yet. Runner: <span class="mono">tools/btc-trend-forward.mjs</span>.</div>'; return; }
+    var body = rows.map(function (r) {
+      var wr = (r.win_rate === null || r.win_rate === undefined) ? '—' : (Number(r.win_rate) * 100).toFixed(1) + '%';
+      var dd = (r.max_dd_r === null || r.max_dd_r === undefined) ? '—' : Number(r.max_dd_r).toFixed(2) + 'R';
+      var counter = (Number(r.days_logged) || 0) + '/' + (Number(r.sessions_check) || 60) + ' days · ' + (Number(r.bars_logged) || 0) + '/' + (Number(r.bars_check) || 0) + ' bars';
+      var id = String(r.rule_id || '').toUpperCase();
+      return '<tr>' +
+        '<td class="rule-cell"><b>' + esc(id) + '</b>' + (r.timeframe ? ' <span class="pill dry">' + esc(String(r.timeframe)) + '</span>' : '') + '<span class="sub">' + esc(String(r.short_label || r.label || '')) + '</span></td>' +
+        '<td class="r mono" data-label="Trades">' + (Number(r.trades) || 0) + '</td>' +
+        '<td class="r mono" data-label="R">' + fmtR(r.total_r) + '</td>' +
+        '<td class="r mono" data-label="Win rate">' + wr + '</td>' +
+        '<td class="r mono" data-label="Max DD">' + dd + '</td>' +
+        '<td class="r mono" data-label="Days logged">' + (Number(r.days_logged) || 0) + '</td>' +
+        '<td class="r mono" data-label="60-session counter">' + counter + '</td>' +
+        '</tr>';
+    }).join('');
+    el.innerHTML = '<div class="table-wrap"><table class="fwd-table"><thead><tr><th>Rule</th><th class="r">Trades</th><th class="r">R</th><th class="r">Win rate</th><th class="r">Max DD</th><th class="r">Days logged</th><th class="r">60-session counter</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
+      '<div class="sub" style="margin-top:6px">One line per rule. Paper only — no orders, no live branch. Records: <span class="mono">data/btc-trend-&lt;rule&gt;-forward.jsonl</span> and <span class="mono">data/ema-02-forward.jsonl</span> · stats: <span class="mono">data/btc-trend-forward-stats.json</span> · journal and <span class="mono">paper-calls.jsonl</span> carry one strategy line per rule.</div>';
+  }
+
+  function refreshTrendForward() {
+    fetch('/api/btc-trend-forward', { cache: 'no-store' })
+      .then(function (res) { return res.json(); })
+      .then(function (d) { renderTrendForward(d); })
+      .catch(function (err) {
+        var el = document.getElementById('trend-body');
+        if (el) el.innerHTML = '<div class="empty">BTC trend forward stats unavailable: ' + esc(String((err && err.message) || err)) + '</div>';
+      });
+  }
+
+  function refreshEma02() {
+    fetch('/api/ema-02-forward', { cache: 'no-store' })
+      .then(function (res) { return res.json(); })
+      .then(function (d) { renderEma02(d); })
+      .catch(function (err) {
+        var el = document.getElementById('ema02-body');
+        if (el) el.innerHTML = '<div class="empty">ema-02 forward stats unavailable: ' + esc(String((err && err.message) || err)) + '</div>';
+      });
+  }
+
+  function renderAlerts(alerts) {
+    var el = document.getElementById('alerts');
+    var meta = document.getElementById('alerts-meta');
+    alerts = Array.isArray(alerts) ? alerts.filter(function (a) { return !(a && (a.tag === 'ema-02' || String(a.tag || '').indexOf('btc-trend-') === 0)); }) : [];
+    meta.textContent = alerts.length + ' shown (newest first)';
+    if (!alerts.length) {
+      el.innerHTML = '<div class="empty">No alerts in the journal yet.<br>Start the engine during the market week (Sun 18:00–Fri 16:00 ET, closed daily 16:00–18:00 ET), or press <b>Force test alert</b> in the panel.</div>';
+      return;
+    }
+    var html = '';
+    alerts.forEach(function (a) {
+      var isTest = a.test === true;
+      var candle = a.candle || {};
+      var zone = a.zone;
+      var charts = a.charts && typeof a.charts === 'object' ? a.charts : {};
+      var chartHtml = '';
+      var found = 0;
+      ['15m', '5m', '1m'].forEach(function (tf) {
+        var rel = charts[tf];
+        if (!rel) return;
+        found++;
+        var href = chartHref(rel);
+        chartHtml += '<a class="chart-card" href="' + esc(href) + '" target="_blank" rel="noopener">' +
+          '<div class="imgwrap"><img loading="lazy" src="' + esc(href) + '" alt="' + esc(tf) + ' chart ' + esc(a.id) + '"></div>' +
+          '<div class="cap"><b>' + esc(tf.toUpperCase()) + '</b><span class="fn">' + esc(String(rel).split('/').pop()) + '</span></div></a>';
+      });
+      if (!found) chartHtml = '<div class="no-charts">No chart PNGs saved for this entry.</div>';
+      var dir = a.direction_hint || a.direction || '—';
+      var closeVal = a.close_price !== undefined ? a.close_price : a.price;
+      var closeTxt = candle.close_time_ny || a.candle_close_ny || '';
+      var dec = a.decision;
+      var decHtml = '';
+      if (!dec) {
+        decHtml = '<div class="decision-box"><span class="pill dry">decision pending</span> waiting for chat decision (up to 80s; malformed/late/timeout = skip)</div>';
+      } else {
+        var who = dec.decided_by || (dec.model && dec.model.provider === 'chat' ? 'chat' : 'model');
+        var label = who === 'chat' ? 'CHAT' : 'MODEL';
+        if (dec.action === 'trade') {
+          decHtml = '<div class="decision-box trade"><span class="pill trade">' + label + ': TRADE ' + esc(dec.side) + '</span> ' + esc(dec.entry_type) +
+            (dec.entry !== null && dec.entry !== undefined ? ' @ ' + esc(fmtPrice(dec.entry)) : '') +
+            ' · lot <b>' + esc(dec.lot) + '</b> · SL <b>' + esc(fmtPrice(dec.stop)) + '</b> · TP <b>' + esc(fmtPrice(dec.target)) + '</b> · source ' + esc(dec.source || '') +
+            '<div class="reason">' + esc(dec.reason || '') + '</div>';
+        } else {
+          decHtml = '<div class="decision-box skip"><span class="pill skip">' + label + ': SKIP</span> <span class="sub" style="display:inline">source ' + esc(dec.source || '') + (dec.validation && dec.validation.late ? ' · LATE' : '') + '</span>' +
+            '<div class="reason">' + esc(dec.reason || '') + '</div>';
+        }
+        if (dec.raw_response) {
+          decHtml += '<details><summary>Raw reply text</summary><pre>' + esc(String(dec.raw_response).slice(0, 4000)) + '</pre></details>';
+        }
+        decHtml += '<div class="sub" style="margin-top:4px">' + esc('decided by ' + who + (dec.model ? ' · ' + (dec.model.provider || '') + ' / ' + (dec.model.model || '') + (dec.model.ok ? ' · ok' : ' · error: ' + (dec.model.error || '')) : '') + (dec.duration_ms !== undefined ? ' · time ' + dec.duration_ms + 'ms' : '')) + '</div>';
+        if (dec.prompt_log && dec.prompt_log.system_prompt) {
+          decHtml += '<details><summary>Exact prompt (system + user) and image paths</summary><pre>' + esc(dec.prompt_log.system_prompt + '\n\n===== USER MESSAGE =====\n' + dec.prompt_log.user_prompt + '\n\nIMAGES: ' + pretty(dec.prompt_log.image_paths)) + '</pre></details>';
+        }
+        decHtml += '</div>';
+      }
+      var outcomeHtml = '';
+      if (a.dry_run) {
+        outcomeHtml += '<div class="decision-box"><span class="pill dry">DRY RUN</span> payload logged, nothing sent. Model: ' + esc(pretty(a.dry_run.model_decision || {})) + '</div>';
+      }
+      if (a.execution && a.execution.status === 'open' && !(a.outcome && a.outcome.closed)) {
+        outcomeHtml += '<div class="decision-box trade"><span class="pill trade">POSITION OPEN</span> ' + esc(a.execution.side || '') + ' ' + esc(a.execution.lot) + ' @ ' + (a.execution.entry_price != null ? esc(fmtPrice(a.execution.entry_price)) : 'readback pending') + ' · SL ' + esc(fmtPrice(a.execution.stop)) + ' · TP ' + esc(fmtPrice(a.execution.target)) + '</div>';
+      }
+      if (a.outcome && a.outcome.closed) {
+        var pnl = num(a.outcome.pnl_usd);
+        var pnlCls = pnl === null ? '' : pnl >= 0 ? 'trade' : 'skip';
+        outcomeHtml += '<div class="decision-box ' + pnlCls + '"><span class="pill ' + (pnl === null ? '' : pnl >= 0 ? 'trade' : 'skip') + '">OUTCOME ' + (pnl === null ? 'unread' : (pnl >= 0 ? '+$' : '-$') + Math.abs(pnl).toFixed(4)) + (a.outcome.r_multiple !== null && a.outcome.r_multiple !== undefined ? ' · ' + a.outcome.r_multiple + 'R' : '') + '</span> ' +
+          'exit ' + esc(a.outcome.exit_reason || '') + ' · entry ' + esc(a.outcome.entry_price != null ? fmtPrice(a.outcome.entry_price) : '—') + ' → exit ' + esc(a.outcome.exit_price != null ? fmtPrice(a.outcome.exit_price) : '—') +
+          ' · fees ' + esc(a.outcome.fees_usd != null ? fmtPrice(a.outcome.fees_usd, 4) : '—') +
+          ' · balance ' + esc(a.outcome.balance_before != null ? '$' + Number(a.outcome.balance_before).toFixed(6) : '—') + ' → ' + esc(a.outcome.balance_after != null ? '$' + Number(a.outcome.balance_after).toFixed(6) : '—') +
+          ' · bracket ' + esc(a.outcome.bracket_verified ? 'confirmed' : 'unverified') +
+          (a.outcome.readback_missing_exit ? ' · <b>history row missing</b>' : '') + '</div>';
+      } else if (a.execution && a.execution.status === 'failed') {
+        outcomeHtml += '<div class="decision-box skip"><b>EXECUTION FAILED</b>: ' + esc(a.execution.error || '') + '</div>';
+      } else if (dec && dec.action === 'skip') {
+        outcomeHtml += '<div class="decision-box"><span class="sub" style="display:inline">Outcome: no trade (skip)</span></div>';
+      }
+      html += '<div class="alert' + (isTest ? ' test' : '') + '" data-alert-id="' + esc(a.id) + '">' +
+        '<div class="alert-top"><span class="alert-when">' + esc(a.created_at_ny || a.created_at || '') + '</span>' +
+        (isTest ? '<span class="tag test">TEST</span>' : '<span class="tag blue">LIVE</span>') +
+        (a.kind === 'test_trade_proof' ? '<span class="tag test">TEST ORDER PROOF</span>' : '') +
+        '<span class="alert-id">' + esc(a.id || '') + '</span></div>' +
+        '<div class="alert-main"><div>' +
+        '<div class="alert-title">' + esc(a.level_label || a.level_type || 'Alert') + ' <span class="lvl">' + esc(fmtPrice(a.level_price !== undefined ? a.level_price : a.level)) + '</span></div>' +
+        '<dl class="kv"><dt>Candle close</dt><dd class="mono">' + esc(fmtPrice(closeVal)) + '</dd>' +
+        '<dt>Direction hint</dt><dd>' + esc(dir) + '</dd>' +
+        (zone && zone.low !== undefined ? '<dt>Zone</dt><dd class="mono">' + esc(fmtPrice(zone.low)) + ' – ' + esc(fmtPrice(zone.high)) + '</dd>' : '') +
+        '</dl></div><div><dl class="kv">' +
+        '<dt>Candle close (NY)</dt><dd class="mono">' + esc(closeTxt || '—') + '</dd>' +
+        '<dt>ATR(14)</dt><dd class="mono">' + esc(fmtPrice(a.atr_14)) + '</dd>' +
+        '<dt>Saved</dt><dd class="mono">' + esc(a.saved_at || '—') + '</dd>' +
+        '</dl></div>' +
+        '<div class="candle-box"><span>1m candle</span><span>O <b>' + esc(fmtPrice(candle.open)) + '</b></span><span>H <b>' + esc(fmtPrice(candle.high)) + '</b></span><span>L <b>' + esc(fmtPrice(candle.low)) + '</b></span><span>C <b>' + esc(fmtPrice(candle.close)) + '</b></span><span>Vol <b>' + esc(candle.volume != null ? Number(candle.volume).toFixed(2) : '—') + '</b></span></div>' +
+        '</div>' + decHtml + outcomeHtml +
+        '<div class="charts">' + chartHtml + '</div>' +
+        (isTest && a.test_note ? '<div class="pending-note">' + esc(a.test_note) + '</div>' : '') +
+        '</div>';
+    });
+    el.innerHTML = html;
+  }
+
+  function renderPaper(paper) {
+    var el = document.getElementById('paper-body');
+    var meta = document.getElementById('paper-meta');
+    paper = paper || {};
+    var sb = paper.scoreboard || {};
+    var calls = Array.isArray(paper.calls) ? paper.calls : [];
+    meta.textContent = (sb.calls || 0) + ' calls · ' + (sb.scored || 0) + ' scored · ' + (sb.pending || 0) + ' pending';
+    var rate = sb.win_rate === null || sb.win_rate === undefined ? '—' : (Number(sb.win_rate) * 100).toFixed(1) + '%';
+    var netR = Number(sb.net_r || 0);
+    var t = sb.take || {};
+    var s = sb.skip || {};
+    var lp = paper.loop || {};
+    var r1 = paper.r1 || {};
+    var r1sb = r1.scoreboard || {};
+    var r1lp = r1.loop || {};
+    var r1Calls = Array.isArray(r1.calls) ? r1.calls : [];
+    var loopBox = '<div class="box"><h3>5-minute loop (automatic)</h3><pre>' + esc('Enabled: ' + (lp.enabled ? 'yes · ' + (lp.interval || '5m') : 'no') + '\nLast eval: ' + (lp.last_eval_at || '—') + '\nLast bar: ' + (lp.last_bar_time || '—') + '\nNext eval: ' + (lp.next_eval_at || '—') + '\nEvals today: ' + (lp.evals_today || 0) + ' · total: ' + (lp.total_evals || 0) + (lp.last_call_id ? '\nLast call: ' + lp.last_call_id + ' (' + (lp.last_decision || '') + ' → ' + (lp.last_paper_action || '') + ')' : '') + '\nSizing: fixed $5 base × confidence 1x/1.5x/2x (up to $10); live risk shown on each call.\nPaper limits: NONE · 24/7 · concurrent trades allowed.\nPaper only · no orders.') + '</pre></div>';
+    var summary = '<div class="grid3" style="margin-bottom:12px">' + loopBox +
+      '<div class="box"><h3>Paper scoreboard (paper only)</h3><pre>' + esc('Calls: ' + (sb.calls || 0) + '\nScored: ' + (sb.scored || 0) + ' · pending: ' + (sb.pending || 0) + ' · unscored: ' + (sb.unscored || 0) + '\nWins: ' + (sb.wins || 0) + ' · losses: ' + (sb.losses || 0) + ' · flat: ' + (sb.flats || 0) + '\nWin rate: ' + rate + '\nNet R: ' + (netR >= 0 ? '+' : '') + netR.toFixed(2) + ' · avg R: ' + (sb.avg_r === null || sb.avg_r === undefined ? '—' : sb.avg_r)) + '</pre></div>' +
+      '<div class="box"><h3>Taken paper trades</h3><pre>' + esc('Takes: ' + (sb.takes || 0) + ' · open: ' + (sb.open_takes || 0) + '\nW/L/F: ' + (t.wins || 0) + '/' + (t.losses || 0) + '/' + (t.flats || 0) + '\nWin rate: ' + (t.win_rate === null || t.win_rate === undefined ? '—' : (Number(t.win_rate) * 100).toFixed(1) + '%') + '\nNet R: ' + (Number(t.net_r || 0) >= 0 ? '+' : '') + Number(t.net_r || 0).toFixed(2)) + '</pre></div>' +
+      '<div class="box"><h3>Skipped calls (would-have)</h3><pre>' + esc('Skips: ' + (sb.skips || 0) + '\nWould win/loss/flat: ' + (s.wins || 0) + '/' + (s.losses || 0) + '/' + (s.flats || 0) + '\nWin rate: ' + (s.win_rate === null || s.win_rate === undefined ? '—' : (Number(s.win_rate) * 100).toFixed(1) + '%') + '\nNet R: ' + (Number(s.net_r || 0) >= 0 ? '+' : '') + Number(s.net_r || 0).toFixed(2) + '\nNo order path is used.') + '</pre></div>' +
+      '</div>';
+    var r1Rate = r1sb.win_rate === null || r1sb.win_rate === undefined ? '—' : (Number(r1sb.win_rate) * 100).toFixed(1) + '%';
+    var r1NetR = Number(r1sb.net_r || 0);
+    var r1NetUsd = Number(r1sb.net_usd || 0);
+    var r1Range = r1lp.last_overnight_range || {};
+    var r1RangeTxt = r1Range.bars_used != null
+      ? (r1Range.bars_used + ' bars · ' + (r1Range.first_bar_et || '—') + ' → ' + (r1Range.last_bar_et || '—') + ' · last bar covers ' + (r1Range.last_bar_covers_et || '—') + ' · complete ' + (r1Range.complete ? 'yes' : 'NO'))
+      : 'no R1 call yet';
+    var r1Box = '<div class="box" style="margin-bottom:12px;border-color:rgba(125,211,252,0.35)"><h3>R1 sweep paper — separate line (paper only, no live)</h3><pre>' + esc(
+      'Strategy: r1_sweep · loop r1_paper · separate from the 5m engine\nMode: paper only · live order path: NO · Accounts 1001/1002 rules unchanged (short-side block removed)\nLast eval: ' + (r1lp.last_eval_at || '—') + ' · session ' + (r1lp.last_session_date || '—') + ' · next eval ' + (r1lp.next_eval_at || '—') + '\nCalls: ' + (r1sb.calls || 0) + ' · takes ' + (r1sb.takes || 0) + ' · skips ' + (r1sb.skips || 0) + ' · scored ' + (r1sb.scored || 0) + ' · pending ' + (r1sb.pending || 0) + '\nWins / losses / flat: ' + (r1sb.wins || 0) + ' / ' + (r1sb.losses || 0) + ' / ' + (r1sb.flats || 0) + ' · win rate ' + r1Rate + ' · Net R: ' + (r1NetR >= 0 ? '+' : '') + r1NetR.toFixed(2) + ' · Net $: ' + (r1NetUsd >= 0 ? '+' : '-') + '$' + Math.abs(r1NetUsd).toFixed(2) + '\nLast overnight range: ' + r1RangeTxt + '\nSizing: room-based live sizing assumption (Account B room from runtime snapshot; exact equity/floor/room/lots/risk on each R1 call)\nRule: 5m NDX cash 09:30-16:00 ET · overnight 18:00-09:29 ET · first one-sided sweep only · entry 09:35-09:55 ET · one trade/session · stop wick ± 0.25 · target 1.5R · exit 16:00 ET cash close\nLedger: data/paper-calls.jsonl filtered by strategy_name=r1_sweep (loop=r1_paper)'
+    ) + '</pre></div>';
+    var r1Table = '';
+    if (r1Calls.length) {
+      var r1Rows = '';
+      r1Calls.forEach(function (c) {
+        var rr = c.r1 || {};
+        var resTxt = c.score_status === 'scored'
+          ? '<span class="pill ' + (c.outcome === 'win' ? 'trade' : c.outcome === 'loss' ? 'skip' : 'dry') + '">' + esc(String(c.outcome || '').toUpperCase()) + (c.r_multiple !== null && c.r_multiple !== undefined ? ' ' + (c.r_multiple >= 0 ? '+' : '') + c.r_multiple + 'R' : '') + (c.result && c.result.pnl_usd != null ? ' · ' + (Number(c.result.pnl_usd) >= 0 ? '+$' : '-$') + Math.abs(Number(c.result.pnl_usd)).toFixed(2) : '') + '</span>'
+          : c.score_status === 'pending' ? '<span class="pill">PENDING</span>' : '<span class="pill">SKIP</span>';
+        var why = rr.skip_reason || c.reason || '';
+        var ov = rr.overnight_range || {};
+        r1Rows += '<tr>' +
+          '<td class="mono">' + esc(c.session_date || c.ny_date || '—') + '<span class="sub">' + esc((c.decision_action === 'take' ? 'signal ' + (rr.signal_bar_et || '—') + ' · entry bar ' + (rr.entry_bar_et || c.entry_bar_et || '—') : 'evaluated ' + (c.eval_at || ''))) + '</span></td>' +
+          '<td>' + esc(c.side || '—') + '<span class="sub">' + esc((rr.signal && rr.signal.sweep_types ? rr.signal.sweep_types.join('+') : '')) + '</span></td>' +
+          '<td class="mono">' + esc(c.entry_bar_price != null ? c.entry_bar_price : '—') + '<span class="sub">5m entry bar open (paper fill)</span></td>' +
+          '<td class="mono">' + esc(c.entry != null ? 'in ' + c.entry + ' · SL ' + c.stop + ' · TP ' + c.target + ' · ' + (rr.risk_points != null ? rr.risk_points + ' pts' : '') : '—') + '<span class="sub">' + esc((c.paper_lot != null ? 'lot ' + c.paper_lot + ' · risk $' + (c.risk_usd != null ? c.risk_usd : '—') : '')) + '</span></td>' +
+          '<td>' + resTxt + '<span class="sub">' + esc((ov.bars_used != null ? 'overnight ' + ov.bars_used + ' bars ' + (ov.first_bar_et || '') + ' → ' + (ov.last_bar_et || '') + ' · ' : '') + why).slice(0, 180) + '</span></td>' +
+          '</tr>';
+      });
+      r1Table = '<div class="table-wrap" style="margin-bottom:12px"><h3 style="margin:8px 0">R1 sweep paper calls — separate strategy (entry bar price recorded for fill check)</h3><table><thead><tr><th>Session / signal &amp; entry bar</th><th>Side / sweep</th><th>5m entry bar price</th><th>Levels / lot / risk $</th><th>Result / reason</th></tr></thead><tbody>' + r1Rows + '</tbody></table></div>';
+    } else {
+      r1Table = '<div class="empty" style="margin-bottom:12px">No R1 sweep calls yet. R1 evaluates once per cash session at 10:00-10:05 ET on closed 5m NDX-USD-PERP bars; it logs a take or a skip with its reason in the same ledger under strategy_name=r1_sweep.</div>';
+    }
+    if (!calls.length) {
+      el.innerHTML = summary + r1Box + r1Table + '<div class="empty">No 5m paper calls yet. Each alert decision and each 5-minute bar adds a call automatically.</div>';
+      return;
+    }
+    var rows = '';
+    calls.forEach(function (c) {
+      var a = c.alert || {};
+      var res = c.score_status === 'scored' ? '<span class="pill ' + (c.outcome === 'win' ? 'trade' : c.outcome === 'loss' ? 'skip' : 'dry') + '">' + esc(String(c.outcome || '').toUpperCase()) + (c.r_multiple !== null && c.r_multiple !== undefined ? ' ' + (c.r_multiple >= 0 ? '+' : '') + c.r_multiple + 'R' : '') + '</span>'
+        : c.score_status === 'pending' ? '<span class="pill">PENDING</span>' : '<span class="pill">UNSCORED</span>';
+      var dec = '<span class="pill ' + (c.decision_action === 'take' ? 'trade' : 'skip') + '">' + esc(String(c.decision_action || '').toUpperCase()) + '</span>' +
+        (c.paper_action !== c.decision_action ? '<span class="sub">blocked by paper rules: ' + esc((c.paper_block_reasons || []).join('; ')) + '</span>' : '') +
+        '<span class="sub">' + esc((c.reason || '').slice(0, 180)) + '</span>';
+      var lv = c.live && typeof c.live === 'object' ? c.live : null;
+      var liveCell = '—';
+      if (lv) {
+        var lvSt = String(lv.status || '').toUpperCase();
+        var lvPill = lv.status === 'filled' ? 'trade' : lv.status === 'closed' ? (Number(lv.pnl_usd) > 0 ? 'trade' : 'skip') : 'dry';
+        var lvTxt = (lv.simB === true || lv.route === 'simB' ? 'SIM B · ' : '') + lvSt + (lv.status === 'closed' && lv.pnl_usd != null ? ' ' + (Number(lv.pnl_usd) >= 0 ? '+$' : '-$') + Math.abs(Number(lv.pnl_usd)).toFixed(4) : '');
+        var lvSub = (lv.status === 'filled' || lv.status === 'closed')
+          ? ('lots ' + (lv.lots != null ? lv.lots : '—') + ' · entry ' + (lv.entry_price != null ? lv.entry_price : '—') + ' · SL ' + (lv.stop != null ? lv.stop : '—') + ' · TP ' + (lv.target != null ? lv.target : '—') + (lv.fees_usd != null ? ' · fees $' + Number(lv.fees_usd).toFixed(4) : '') + (lv.order_id ? ' · order ' + lv.order_id : '') + (lv.position_id ? ' · pos ' + lv.position_id : '') + ' · ' + (lv.bracket_verified === true ? 'SL+TP set at entry' : 'bracket unverified'))
+          : (lv.reason || lv.error || '');
+        liveCell = '<span class="pill ' + lvPill + '">' + esc(lvTxt) + '</span>' + (lvSub ? '<span class="sub">' + esc(String(lvSub).slice(0, 220)) + '</span>' : '');
+      }
+      rows += '<tr>' +
+        '<td class="mono">' + esc(shortTime(c.decision_at)) + '<span class="sub">' + esc(c.decision_at || '') + '</span></td>' +
+        '<td class="mono">' + esc(c.alert_id || '') + '<span class="sub">' + esc((a.level_label || a.level_type || '') + ' ' + (a.level_price != null ? a.level_price : '') + (c.loop === '5m_eval' && c.bar_time ? ' · 5m bar ' + c.bar_time : '')) + '</span></td>' +
+        '<td class="mono">' + esc(c.price_at_decision != null ? fmtPrice(c.price_at_decision) : '—') + '<span class="sub">' + esc(c.price_source || '') + '</span></td>' +
+        '<td>' + dec + '</td>' +
+        '<td class="mono">' + esc(c.side || '—') + '<span class="sub">' + esc((c.entry != null ? 'in ' + c.entry : 'in —') + ' · SL ' + (c.stop != null ? c.stop : '—') + ' · TP ' + (c.target != null ? c.target : '—') + (c.paper_lot != null ? ' · lot ' + c.paper_lot : '') + (c.risk_usd != null ? ' · risk $' + c.risk_usd + ' (' + (c.risk_multiplier != null ? c.risk_multiplier : 1) + 'x)' : '') + (c.confidence_reason ? ' · ' + c.confidence_reason : '')) + '</span></td>' +
+        '<td>' + liveCell + '</td>' +
+        '<td>' + res + '<span class="sub">' + esc((c.score_note || '').slice(0, 140)) + '</span></td>' +
+        '</tr>';
+    });
+    el.innerHTML = summary + r1Box + r1Table + '<div class="table-wrap"><table><thead><tr><th>Time</th><th>Alert / level / 5m bar</th><th>Price at call</th><th>Decision</th><th>Levels (paper)</th><th>Vest B sim (real ticket + fill)</th><th>Result</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function renderScorecard(sc, alerts) {
+    var el = document.getElementById('scorecard-body');
+    var meta = document.getElementById('score-meta');
+    sc = sc || {};
+    var r = sc.running || {};
+    meta.textContent = (sc.entries ? sc.entries.length : 0) + ' entries';
+    var entries = (sc.entries || []).slice().sort(function (a, b) {
+      var ta = Date.parse(a.updated_at || a.created_at || 0) || 0;
+      var tb = Date.parse(b.updated_at || b.created_at || 0) || 0;
+      return tb - ta;
+    });
+    var summary = '<div class="grid3" style="margin-bottom:12px">' +
+      '<div class="box"><h3>Running</h3><pre>' + esc('Alerts: ' + (r.alerts || 0) + '\nDecisions: ' + (r.decisions || 0) + ' (trade ' + (r.trade_decisions || 0) + ')\nReal closed trades: ' + (r.closed_trades || 0) + '\nWins / losses / even: ' + (r.wins || 0) + ' / ' + (r.losses || 0) + ' / ' + (r.breakeven || 0) + '\nWin rate: ' + (r.win_rate === null || r.win_rate === undefined ? '—' : fmtRate(r.win_rate)) + '\nAverage R: ' + (r.avg_r === null || r.avg_r === undefined ? '—' : r.avg_r) + '\nTotal PnL: $' + (r.total_pnl_usd || 0).toFixed(4)) + '</pre></div>' +
+      '<div class="box"><h3>Test trades (excluded from win rate)</h3><pre>' + esc('Closed test trades: ' + (r.test_trades || 0) + '\nAll closed incl test: ' + (r.all_closed_including_test || 0) + '\nScorecard file: data/scorecard.json') + '</pre></div>' +
+      '<div class="box"><h3>Running definitions</h3><pre>' + esc('Win = closed real trade with PnL > 0\nLoss = closed real trade with PnL < 0\nWin rate = wins / (wins + losses)\nR = trade PnL / planned risk at stop\nTest orders are marked test and excluded.') + '</pre></div>' +
+      '</div>';
+    if (!entries.length) {
+      el.innerHTML = summary + '<div class="empty">No scorecard entries yet. Each alert (and test trade proof) is added here automatically.</div>';
+      return;
+    }
+    var rows = '';
+    entries.forEach(function (e) {
+      var d = e.decision || {};
+      var o = e.outcome || {};
+      var decTxt = d.action ? '<span class="pill ' + (d.action === 'trade' ? 'trade' : 'skip') + '">' + esc(String(d.action).toUpperCase()) + (d.action === 'trade' && d.side ? ' ' + esc(d.side) : '') + '</span>' : '<span class="pill">pending</span>';
+      var decSub = d.action ? (d.action === 'trade'
+        ? esc((d.entry_type || '') + (d.entry != null ? ' @ ' + d.entry : '') + ' · lot ' + d.lot + ' · SL ' + fmtPrice(d.stop) + ' · TP ' + fmtPrice(d.target)) + '<span class="sub">' + esc(d.source || '') + ' · ' + esc(d.reason || '') + '</span>'
+        : '<span class="sub">' + esc((d.source || '') + ' · ' + (d.reason || '')) + '</span>') : escapeHtml('');
+      var outTxt = o.closed ? '<span class="pill ' + (num(o.pnl_usd) > 0 ? 'trade' : 'skip') + '">' + (o.pnl_usd === null || o.pnl_usd === undefined ? 'unread' : (o.pnl_usd >= 0 ? '+$' : '-$') + Math.abs(Number(o.pnl_usd)).toFixed(4)) + '</span>'
+        : e.execution && e.execution.status === 'open' ? '<span class="pill trade">OPEN</span>'
+        : e.execution && e.execution.dry_run ? '<span class="pill dry">DRY RUN</span>'
+        : e.execution && e.execution.status === 'failed' ? '<span class="pill skip">FAILED</span>'
+        : '<span class="val-null">—</span>';
+      var outSub = o.closed ? esc((o.r_multiple !== null && o.r_multiple !== undefined ? o.r_multiple + 'R · ' : '') + (o.exit_reason || '') + ' · fees ' + (o.fees_usd != null ? o.fees_usd : '—')) : (e.execution && e.execution.error ? esc(e.execution.error) : '');
+      var alertInfo = e.alert ? esc((e.alert.level_label || e.alert.level_type || '') + ' ' + fmtPrice(e.alert.level_price)) : '—';
+      rows += '<tr>' +
+        '<td class="mono">' + esc(shortTime(e.created_at)) + '<span class="sub">' + esc(e.ny_date || '') + '</span></td>' +
+        '<td class="mono">' + esc(e.id || '') + (e.test ? ' <span class="pill test">TEST</span>' : '') + '</td>' +
+        '<td>' + alertInfo + '</td>' +
+        '<td>' + decTxt + decSub + '</td>' +
+        '<td>' + outTxt + (outSub ? '<span class="sub">' + outSub + '</span>' : '') + '</td>' +
+        '<td>' + (e.test ? 'excluded (test)' : 'included') + '</td>' +
+        '</tr>';
+    });
+    el.innerHTML = summary + '<div class="table-wrap"><table><thead><tr><th>Time</th><th>Alert / entry</th><th>Level</th><th>Model answer</th><th>Outcome</th><th>Stats</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  function escapeHtml(s) { return esc(s); }
+
+  function renderSummary(data) {
+    var rt = data.runtime || {};
+    var snap = rt.account_snapshot || {};
+    var ms = data.model_status || {};
+    var sc = data.scorecard || {};
+    var r = sc.running || {};
+    var stats = data.stats || {};
+    var live = data.live || {};
+    var liveAcct = live.account || {};
+    var liveA = (data.live_accounts && data.live_accounts['1001']) || {};
+    var liveAAcct = liveA.account || {};
+    var simB = data.simB || {};
+    var simBRoom = simB.risk_room || {};
+    var simBArmed = simB.enabled === true && simB.armed === true && simB.floor_hit !== true;
+    var lr = data.live_risk || liveA.latest_risk || {};
+    var armingA = data.arming_requirements_A || { list: [] };
+    var pageTag = document.getElementById('mode-tag');
+    if (simBArmed && liveA.armed === true) {
+      pageTag.textContent = 'SIM B + LIVE 1001 ARMED';
+      pageTag.className = 'tag green';
+    } else if (simBArmed) {
+      pageTag.textContent = 'SIM B ARMED · ACCOUNT ' + (simB.account_number || '1002');
+      pageTag.className = 'tag green';
+    } else if (simB.floor_hit === true) {
+      pageTag.textContent = 'FLOOR HIT · SIM B DISARMED';
+      pageTag.className = 'tag red';
+    } else if (data.trading_armed === true && liveA.armed === true) {
+      pageTag.textContent = 'LIVE ARMED · ACCOUNTS 1002 + 1001';
+      pageTag.className = 'tag green';
+    } else if (data.trading_armed === true) {
+      pageTag.textContent = 'LIVE ARMED · ACCOUNT ' + (String(live.account_number) === '1001' ? 'A' : 'B');
+      pageTag.className = 'tag green';
+    } else if (liveA.armed === true) {
+      pageTag.textContent = 'LIVE ARMED · ACCOUNT A';
+      pageTag.className = 'tag green';
+    } else if (live.floor_hit === true) {
+      pageTag.textContent = 'FLOOR HIT · ACCOUNT B DISARMED';
+      pageTag.className = 'tag red';
+    } else if (liveA.drawdown && liveA.drawdown.hit === true) {
+      pageTag.textContent = 'FLOOR HIT · ACCOUNT A DISARMED';
+      pageTag.className = 'tag red';
+    } else if (data.paper_mode === true) {
+      pageTag.textContent = 'PAPER MODE · NOT ARMED';
+      pageTag.className = 'tag yellow';
+    } else if (data.dry_run !== false) {
+      pageTag.textContent = 'NOT ARMED · DRY RUN';
+      pageTag.className = 'tag red';
+    } else {
+      pageTag.textContent = 'NOT ARMED';
+      pageTag.className = 'tag red';
+    }
+    var modeEl = document.getElementById('st-mode');
+    var floorBHit = live.floor_hit === true;
+    var floorAHit = !!(liveA.drawdown && liveA.drawdown.hit === true);
+    modeEl.textContent = data.trading_armed === true ? 'LIVE ARMED · Account ' + (String(live.account_number) === '1001' ? 'A' : 'B') : floorBHit || floorAHit ? 'DRAWDOWN FLOOR HIT · DISARMED' : data.paper_mode === true ? 'PAPER MODE · NOT ARMED · no live orders' : 'NOT ARMED · ' + (data.dry_run !== false ? 'dry run' : 'no orders');
+    modeEl.className = 'v small ' + (data.trading_armed === true ? 'green' : floorBHit || floorAHit ? 'red' : data.paper_mode === true ? 'yellow' : 'red');
+    var tradesToday = rt.trades_today || 0;
+    var engineTxt = rt.engine_running ? 'engine running' : 'engine stopped';
+    setText('st-mode-sub', engineTxt + ' · 1 live trade at a time · Account B: 20% power size (cut to fit room) · Account A + paper: fixed $5 base risk × confidence (1x/1.5x/2x, up to $10) · no per-trade risk cap · no day stop, no hard stop · floor $995 (1002) · Account A auto-disarm OFF (floor = baseline) · paper calls keep recording' + (floorBHit ? ' · ACCOUNT B FLOOR HIT: disarmed, no auto re-arm, only bot trade flattened' : ''));
+
+    var equity = num(liveAcct.equity) !== null ? num(liveAcct.equity) : num(snap.equity);
+    var startingEquity = num(liveAcct.starting_equity_usd);
+    var dayStart = num(rt.day_start_equity);
+    var dayLoss = equity !== null && startingEquity !== null ? Math.max(0, startingEquity - equity) : null;
+    var risk = data.risk || {};
+    var riskCap = num(risk.per_trade_risk_cap_usd);
+    var riskCapOk = risk.risk_cap_valid === true && riskCap !== null && riskCap > 0;
+    var floorVal = num(liveAcct.max_drawdown_limit);
+    var riskCapShown = num(live.per_trade_risk_cap) !== null ? num(live.per_trade_risk_cap) : num(live.risk_per_trade_usd);
+    var riskEl = document.getElementById('st-risk');
+    var lrRisk = num(lr.risk_usd);
+    riskEl.textContent = lrRisk !== null ? '$' + lrRisk.toFixed(2) + ' (' + (num(lr.risk_multiplier) !== null ? num(lr.risk_multiplier) : 1) + 'x)' : (riskCapShown !== null ? '$' + riskCapShown.toFixed(2) : 'No cap');
+    riskEl.className = 'v green';
+    setText('st-risk-sub', 'Account B: 20% power · Account A + paper: $' + (num(lr.base_risk_usd) !== null ? num(lr.base_risk_usd) : 5) + ' base × confidence 1x/1.5x/2x (up to $10) · latest live risk' + (lrRisk !== null ? ' $' + lrRisk.toFixed(2) + ' (' + (num(lr.risk_multiplier) !== null ? num(lr.risk_multiplier) : 1) + 'x' + (lr.paper_call_id ? ' · ' + lr.paper_call_id : '') + ')' : ' —') + ' · open risk $' + (num(live.open_risk_usd) || 0).toFixed(2) + ' · realized ' + fmtMoney(num(live.realized_pnl_usd) || 0, 2) + ' · real time');
+    var eqEl = document.getElementById('st-equity');
+    eqEl.innerHTML = fmtMoney(equity, 2);
+    eqEl.className = 'v ' + (equity !== null ? 'green' : 'yellow');
+    var baselineInfo = risk.day_stop_baseline;
+    var spB = live.sizing_preview || {};
+    setText('st-equity-sub', 'starting ' + (startingEquity !== null ? '$' + startingEquity.toFixed(2) : '—') + ' · floor $' + (num(live.equity_floor_usd) !== null ? num(live.equity_floor_usd) : 995).toFixed(2) + ' · room ' + fmtMoney(spB.room_usd) + ' · equity drop ' + (dayLoss !== null ? '$' + dayLoss.toFixed(2) : '—') + ' · no day stop, no hard stop' + (snap.updated_at ? ' · ' + shortTime(snap.updated_at) : ''));
+
+    var simEl = document.getElementById('st-simB');
+    if (simEl) {
+      simEl.textContent = simBArmed ? 'ARMED · SIM B' : simB.floor_hit === true ? 'FLOOR HIT · DISARMED' : (simB.enabled === true ? 'not armed' : 'off');
+      simEl.className = 'v small ' + (simBArmed ? 'green' : simB.floor_hit === true ? 'red' : 'yellow');
+    }
+    setText('st-simB-sub', 'Account B only (1001 blocked) · floor $' + (num(simBRoom.hard_floor_usd) !== null ? num(simBRoom.hard_floor_usd) : 990).toFixed(2) + ' · equity ' + fmtMoney(simBRoom.equity_usd, 2) + ' · room ' + fmtMoney(simBRoom.room_usd, 2) + ' · risk ' + (simBRoom.risk_fraction != null ? simBRoom.risk_fraction : 0.5) + ' of room = ' + fmtMoney(simBRoom.default_risk_usd, 2) + (simB.stopped_reason ? ' · ' + simB.stopped_reason : ''));
+    setText('simB-box', [
+      'Armed: ' + (simB.armed === true ? 'YES' : 'NO') + ' · enabled: ' + (simB.enabled === true) + ' · floor hit: ' + (simB.floor_hit === true ? 'YES — ' + (simB.floor_hit_reason || '') : 'no'),
+      'Account: ' + (simB.account_number || '1002') + ' only · Account A is never used by the sim route (hard block)',
+      'Floor: $' + (num(simBRoom.hard_floor_usd) !== null ? num(simBRoom.hard_floor_usd) : 990).toFixed(2) + ' (Vest max_drawdown_limit, min $990) · equity ' + fmtMoney(simBRoom.equity_usd, 2) + ' · room ' + fmtMoney(simBRoom.room_usd, 2),
+      'Risk per sim trade: ' + (simBRoom.risk_fraction != null ? simBRoom.risk_fraction : 0.5) + ' of room = $' + (num(simBRoom.default_risk_usd) !== null ? num(simBRoom.default_risk_usd).toFixed(2) : '—') + ' · round-trip fees + 2-point slippage buffer included · never more than room',
+      'Ticket: entry market + SL + TP set at entry · one sim trade at a time · 5m paper TAKE triggers it (no AI filter)',
+      'Stopped reason: ' + (simB.stopped_reason || '—') + ' · armed at ' + (simB.armed_at || '—'),
+      'Open sim trade: ' + (simB.open_trade ? pretty(simB.open_trade) : 'none'),
+      'Last skip: ' + (simB.last_skip || '—'),
+      'Trades today (sim): ' + (simB.trades_today || 0) + ' · realized sim PnL: ' + fmtMoney(simB.realized_pnl_usd || 0, 4),
+    ].join('\n'));
+    setText('live-meta', (simBArmed ? 'SIM B ARMED' : (live.armed === true ? 'ARMED' : live.floor_hit === true ? 'FLOOR HIT · DISARMED' : 'NOT ARMED')) + ' · Account ' + (String(live.account_number) === '1001' ? 'A' : 'B') + (simBArmed ? ' (sim floor $' + (num(simBRoom.hard_floor_usd) !== null ? num(simBRoom.hard_floor_usd) : 990).toFixed(2) + ')' : '') + ' · paper calls continue');
+    setText('live-account', [
+      'Account number: ' + (liveAcct.number || live.account_number || '1002') + ' (' + (liveAcct.type || live.account_type || 'Funded') + ')',
+      'Account id: ' + (live.account_id || liveAcct.id || '—'),
+      'Starting balance: ' + fmtMoney(liveAcct.starting_equity_usd !== undefined ? liveAcct.starting_equity_usd : 1000, 2),
+      'Current equity: ' + fmtMoney(liveAcct.equity, 2),
+      'Drawdown limit type: ' + (liveAcct.drawdown_limit_type || 'max_drawdown_limit') + ' · limit ' + fmtMoney(liveAcct.max_drawdown_limit, 2) + ' · drawdown left ' + fmtMoney(liveAcct.drawdown_left_usd, 2),
+      'Leverage: ' + (liveAcct.leverage || '50') + 'x',
+      'Snapshot: ' + (liveAcct.snapshot_at || '—') + ' · fresh=' + (liveAcct.snapshot_fresh === true),
+    ].join('\n'));
+    setText('live-state', [
+      'Live armed: ' + (live.armed === true ? 'YES' : 'NO') + (data.trading_armed === true ? ' (trading_armed=true)' : ' (trading_armed=false)'),
+      'Floor hit: ' + (live.floor_hit === true ? 'YES — ' + (live.floor_hit_reason || 'equity at/below floor $' + (num(live.equity_floor_usd) !== null ? num(live.equity_floor_usd) : 995).toFixed(2)) + ' · disarmed, no auto re-arm' : 'no'),
+      'Realized live PnL: ' + fmtMoney(num(live.realized_pnl_usd) || 0, 4) + ' · realized loss ' + fmtMoney(live.realized_loss_usd, 2) + ' (no hard stop, no day stop)',
+      'Equity drop from start: ' + (num(live.equity_drop_usd) !== null ? '$' + Number(live.equity_drop_usd).toFixed(2) : '—') + ' · floor $' + (num(live.equity_floor_usd) !== null ? num(live.equity_floor_usd) : 995).toFixed(2) + ' · room ' + fmtMoney(spB.room_usd),
+      'Sizing preview: price ' + (spB.price !== null && spB.price !== undefined ? spB.price : '—') + ' · room ' + fmtMoney(spB.room_usd) + ' · base order value ' + fmtMoney(spB.base_order_value_usd) + ' · base lots ' + (spB.base_lots !== null && spB.base_lots !== undefined ? spB.base_lots : '—') + (spB.stop_reference !== null && spB.stop_reference !== undefined ? ' · stop ' + spB.stop_reference + ' → stop-adjusted lots ' + (spB.stop_adjusted_lots !== null && spB.stop_adjusted_lots !== undefined ? spB.stop_adjusted_lots : '—') + ' · order value ' + fmtMoney(spB.order_value_usd) + ' · margin ' + fmtMoney(spB.margin_usd) + ' · risk at stop ' + fmtMoney(spB.risk_at_stop_usd) : ' · no stop pending'),
+      'Open live trade: ' + (live.open_trade ? pretty(live.open_trade) : 'none'),
+      'Open live risk: $' + (num(live.open_risk_usd) || 0).toFixed(2) + ' · no max open risk guard',
+      'Flatten request (bot trade only): ' + (live.flatten_request ? pretty(live.flatten_request) : 'none'),
+      'Pending live intent: ' + (live.intent ? pretty(live.intent) : 'none'),
+      'STOP button: disarm only, never flattens. No auto-flatten-all.',
+    ].join('\n'));
+    setText('live-limits', [
+      'Per-trade risk: NO cap.',
+      'One live trade at a time on Account B (Vest merges same-account trades; extra calls stay paper only).',
+      'No daily loss stop and no hard stop: the bot holds through a drawdown so a move can come back.',
+      'ONLY account boundary: equity at/below floor $' + (num(live.equity_floor_usd) !== null ? num(live.equity_floor_usd) : 995).toFixed(2) + ' (Vest fails at $990) -> disarm Account B and flatten ONLY the trade the bot opened (Close own position, never Flatten All). Floor also triggers while flat, and Account B does not auto re-arm after a floor hit.',
+      'Size (Account B): base order value = 20% of 50x equity = 10x equity; lots = base order value / entry price, rounded DOWN to the Vest lot step. Loss at stop = lots x stop distance in points; if bigger than room (equity - floor), cut lots to the largest size whose loss at stop fits the room, rounded DOWN. Never send if risk at stop exceeds room. Size (Account A and new paper calls): fixed $5 base risk × confidence multiplier: base 1x ($5) normal pass; strong 1.5x ($7.50) when setup_weight >= 1.15 and trend_5m agrees with the side; very strong 2x ($10) when setup_weight >= 1.5, side_weight > 1.0, planned_r <= 1.0R and trend_5m agrees with the side. lots = risk$ / stop distance in points, rounded DOWN to 0.0001 lot, converted to Vest percent slider at 50x; skipped and logged if below the minimum lot or risk at stop exceeds the room.',
+      'Every live order records lots, order value USD, margin at 50x, risk at stop USD and room left in the journal and state.',
+      'Always send protective stop + target with order (same levels as paper call); if bracket fails, close own position at once.',
+      'STOP / OFF in extension and dashboard disarm live at once and NEVER flatten positions. Flatten All stays manual behind a confirm; no auto-flatten-all.',
+      'Paper calls keep recording exactly as now; live orders are tagged live with Account B, lots, entry, stop, target and paper call id; every live order is logged in the journal with reason.',
+      'Bracket: take-profit and stop-loss both use Vest market trigger execution (single ticket switch stays OFF); entry is market.',
+    ].join('\n'));
+
+    var modelEl = document.getElementById('st-model');
+    if (ms.ok === true) { modelEl.textContent = (ms.provider || 'model') + ' · OK'; modelEl.className = 'v small green'; }
+    else if (ms.ok === false) { modelEl.textContent = (ms.provider || 'model') + ' · FAILED'; modelEl.className = 'v small red'; }
+    else { modelEl.textContent = 'not called yet'; modelEl.className = 'v small yellow'; }
+    setText('st-model-sub', ms.ok === false ? (ms.error || ms.detail || 'error') : (ms.detail || 'no model call yet'));
+
+    var pa = data.pending_alert;
+    if (pa) {
+      setText('pending-alert-box', 'PENDING ALERT ' + (pa.alert_id || '') + (pa.test ? ' (TEST)' : '') + '\ncreated ' + (pa.created_at || '') + ' · expires ' + (pa.expires_at || '') + ' · remaining ' + Math.max(0, Math.round((pa.remaining_ms || 0) / 1000)) + 's\nwaiting for chat decision (timeout ' + (pa.timeout_ms || 0) + 'ms)\ncharts: ' + pretty(pa.chart_paths || {}) + '\naccount/risk: ' + pretty(pa.account_context || {}) + '\nquote: ' + pretty(pa.quote_context || {}));
+    } else {
+      setText('pending-alert-box', 'No pending alert.\nLast decision: ' + (ms.provider || '—') + ' / ' + (ms.model || '—') + ' · ' + (ms.ok === true ? 'ok' : ms.ok === false ? 'failed' : 'not called') + (ms.duration_ms !== undefined ? ' · time ' + ms.duration_ms + 'ms' : '') + '\n' + (ms.detail || ms.error || ''));
+    }
+
+    setText('st-winrate', r.win_rate === null || r.win_rate === undefined ? '—' : fmtRate(r.win_rate));
+    setText('st-winrate-sub', (r.wins || 0) + 'W / ' + (r.losses || 0) + 'L · ' + (r.closed_trades || 0) + ' real closed · ' + (r.test_trades || 0) + ' test');
+    setText('st-avgr', r.avg_r === null || r.avg_r === undefined ? '—' : Number(r.avg_r).toFixed(2) + 'R');
+    setText('st-avgr-sub', 'total PnL $' + (Number(r.total_pnl_usd) || 0).toFixed(4));
+    setText('st-alerts', (stats.alerts || 0) + ' / ' + (r.decisions || 0));
+    setText('st-alerts-sub', (stats.live_alerts || 0) + ' live · ' + (stats.test_alerts || 0) + ' test · ' + (r.trade_decisions || 0) + ' trade answers');
+
+    var arming = data.arming_requirements || { list: [], missing: [] };
+    var ul = document.getElementById('arming-list');
+    var h = '';
+    (arming.list || []).forEach(function (it) {
+      h += '<li class="' + (it.ok ? 'ok' : 'bad') + '"><b>' + (it.ok ? '✓' : '✗') + '</b> ' + esc(it.label) + ' <span class="sub" style="display:inline">— ' + esc(it.detail || '') + '</span></li>';
+    });
+    h += '<li class="' + (data.trading_armed === true ? 'ok' : 'bad') + '"><b>' + (data.trading_armed === true ? '✓' : '✗') + '</b> <b>' + (data.trading_armed === true ? 'ARMED LIVE for Account ' + (String(live.account_number) === '1001' ? 'A' : 'B') + ' now' : 'NOT ARMED now — no live orders') + '</b></li>';
+    ul.innerHTML = h;
+    setText('proof-meta', 'model proof: ' + (data.proofs && data.proofs.model_call_at ? data.proofs.model_call_at : 'not yet') + ' · order path: ' + (data.proofs && data.proofs.order_path_at ? data.proofs.order_path_at : 'not yet'));
+
+    var proofs = data.proofs || {};
+    setText('proof-order', proofs.order_path_summary ? pretty(proofs.order_path_summary) : 'No test order proof recorded yet.');
+    setText('proof-dryrun', proofs.dry_run_payload ? pretty(proofs.dry_run_payload) : 'No dry-run payload recorded yet.');
+    setText('proof-model', pretty(ms) + '\n\n' + (proofs.model_call_summary ? 'Proof of last valid model answer:\n' + pretty(proofs.model_call_summary) : 'No valid model call proof yet.'));
+
+    var abA = liveA.ai_brain || data.ai_brain || {};
+    var pbA = liveA.pending_brain || data.pending_brain || null;
+    var rdA = abA.readiness || null;
+    setText('liveA-meta', (liveA.armed === true ? 'ARMED' : liveA.enabled === true ? 'NOT ARMED' : 'NOT ENABLED') + ' · Account A · auto-disarm OFF · baseline ' + fmtMoney((liveA.drawdown || {}).baseline_equity_usd) + ' · floor ' + fmtMoney((liveA.drawdown || {}).floor_equity_usd) + ' (zero drawdown) · AI brain ' + (abA.online === true ? 'ONLINE' : 'OFFLINE / NOT POLLING'));
+    var ddA = liveA.drawdown || {};
+    var spA = liveA.sizing_preview || {};
+    setText('liveA-state', [
+      'Account number: 1001 (' + (liveAAcct.type || 'Funded') + ') · id ' + (liveA.account_id || '—'),
+      'Latest live risk (5m signal): ' + (lr.paper_call_id ? lr.paper_call_id + ' · ' : '') + (lr.risk_multiplier !== undefined && lr.risk_multiplier !== null ? lr.risk_multiplier + 'x' : '—') + ' · budget ' + fmtMoney(lr.risk_budget_usd) + ' · risk at stop ' + fmtMoney(lr.risk_usd) + ' · stop ' + (lr.stop_distance_points !== null && lr.stop_distance_points !== undefined ? lr.stop_distance_points + ' pts' : '—') + ' · lot ' + (lr.lot !== null && lr.lot !== undefined ? lr.lot : '—') + ' · ' + (lr.confidence_reason || '—'),
+      'Live enabled: ' + (liveA.enabled === true ? 'YES' : 'NO') + ' · armed: ' + (liveA.armed === true ? 'YES' : 'NO') + ' · drawdown hit: ' + (ddA.hit === true ? 'YES' : 'no'),
+      'Equity: ' + fmtMoney(liveAAcct.equity) + ' · starting ' + fmtMoney(liveAAcct.starting_equity_usd) + ' · Vest max_drawdown_limit ' + fmtMoney(liveAAcct.max_drawdown_limit) + ' · positions on page: ' + (liveAAcct.positions_known === true ? liveAAcct.open_positions : 'not read yet') + ' · fresh=' + (liveAAcct.snapshot_fresh === true),
+      'Baseline/floor: baseline ' + fmtMoney(ddA.baseline_equity_usd) + ' · floor ' + fmtMoney(ddA.floor_equity_usd) + ' · $' + (num(ddA.stop_usd) !== null ? num(ddA.stop_usd) : 0).toFixed(2) + ' below baseline · drawdown ' + fmtMoney(ddA.drawdown_usd) + ' · auto-disarm OFF (keeps trading until manual disarm) · room guard floor ' + fmtMoney(ddA.room_guard_floor_usd) + ' · room ' + fmtMoney(ddA.room_usd),
+      'Sizing preview ($' + (spA.fixed_risk_usd !== undefined && spA.fixed_risk_usd !== null ? spA.fixed_risk_usd : 5) + ' base risk × ' + (spA.risk_multiplier !== undefined && spA.risk_multiplier !== null ? spA.risk_multiplier : 1) + 'x): price ' + (spA.price !== null && spA.price !== undefined ? spA.price : '—') + ' · room ' + fmtMoney(spA.room_usd) + ' · lots ' + (spA.lots !== null && spA.lots !== undefined ? spA.lots : '—') + (spA.stop_reference !== null && spA.stop_reference !== undefined ? ' · stop ' + spA.stop_reference + ' (stop distance ' + (spA.stop_distance_points !== null && spA.stop_distance_points !== undefined ? spA.stop_distance_points : '—') + ' pts) · order value ' + fmtMoney(spA.order_value_usd) + ' · margin ' + fmtMoney(spA.margin_usd) + ' · risk at stop ' + fmtMoney(spA.risk_at_stop_usd) + ' · slider ' + (spA.slider_percent !== null && spA.slider_percent !== undefined ? spA.slider_percent + '% @ 50x' : '—') : ' · no stop pending') + (spA.note ? ' · ' + spA.note : ''),
+      'AI brain: ' + (abA.online === true ? 'ONLINE (chat polling)' : 'OFFLINE / NOT POLLING') + ' · active pollers ' + (abA.active_pollers || 0) + ' · last poll ' + (abA.last_poll_at || '—') + ' · last decision ' + (abA.last_decision_at || '—') + ' · decisions logged ' + (abA.decisions_logged || 0),
+      'AI flags: entry filter ' + (abA.entry_filter_enabled === true ? 'ON' : 'OFF') + ' · trade management ' + (abA.trade_management_enabled === true ? 'ON' : 'OFF') + ' · entry timeout ' + (abA.entry_timeout_ms !== undefined ? abA.entry_timeout_ms : '—') + 'ms · manage timeout ' + (abA.manage_timeout_ms !== undefined ? abA.manage_timeout_ms : '—') + 'ms · stale drift limit ' + (abA.ai_entry_max_drift_r !== undefined ? abA.ai_entry_max_drift_r : '—') + 'R',
+      'AI entry counts today (' + ((abA.entry_counts || {}).day_key || '—') + '): AI requests ' + ((abA.entry_counts || {}).ai_requests || 0) + ' · rules handled ' + ((abA.entry_counts || {}).rules_handled || 0) + ' ' + JSON.stringify((abA.entry_counts || {}).rules_by_code || {}) + ' · AI takes/skips/timeouts ' + ((abA.entry_counts || {}).ai_takes || 0) + '/' + ((abA.entry_counts || {}).ai_skips || 0) + '/' + ((abA.entry_counts || {}).ai_timeouts || 0) + ' · late answers ' + ((abA.entry_counts || {}).ai_late_answers || 0) + ' · scorecard totals ' + JSON.stringify(((abA.ai_scorecard || {}).totals) || {}) + ' · last late answer ' + (abA.last_late_answer ? pretty(abA.last_late_answer) : 'none'),
+      'AI entries: ' + (abA.entries_note || '—'),
+      'AI management: ' + (abA.management_note || '—'),
+      'AI pending request: ' + (pbA ? pretty(pbA) : 'none') + ' · readiness: ' + (rdA ? ((rdA.passed === true ? 'PASSED' : 'not passed') + ' · dry_run=' + (rdA.dry_run === true) + ' · orders_created=' + (rdA.orders_created || 0) + ' · trade_modified=' + (rdA.trade_modified === true)) : 'not run'),
+      'AI last entry decision: ' + (abA.last_entry_decision ? pretty(abA.last_entry_decision) : 'none') + ' · last manage decision: ' + (abA.last_manage_decision ? pretty(abA.last_manage_decision) : 'none'),
+      'Realized PnL (Account A): ' + fmtMoney(num(liveA.realized_pnl_usd) || 0, 4),
+      'Bot open trade on 1001: ' + (liveA.open_trade ? pretty(liveA.open_trade) : 'none'),
+      'Flatten request (bot trade only): ' + (liveA.flatten_request ? pretty(liveA.flatten_request) : 'none') + ' · scope: ' + (liveA.flatten_scope || 'bot trade only'),
+      'Pending intent: ' + (liveA.intent ? pretty(liveA.intent) : 'none') + ' · stopped: ' + (liveA.stopped_reason || '—'),
+    ].join('\n'));
+    setText('liveA-limits', [
+      'Account A: same bot, same signals. Fixed $5 risk per trade. NO per-trade risk cap.',
+      'ONE live trade at a time on Account A (separate from Account B; both accounts can hold a trade at the same time from the same signal).',
+      'Size: fixed $5 base risk × confidence multiplier (base 1x $5 normal pass; strong 1.5x $7.50 when setup_weight >= 1.15 and trend_5m agrees; very strong 2x $10 when setup_weight >= 1.5, side_weight > 1.0, planned_r <= 1.0R and trend_5m agrees). lots = risk$ / stop distance in points (1 lot = $1/point), rounded DOWN to Vest 0.0001 lot. Order value = lots x entry; margin = order value / 50x; Vest percent slider = order value / (50 x equity) x 100. If risk at stop > room (equity - Vest max_drawdown_limit, not the stored floor) or lots < 0.0001 minimum: skip and log (room guard skips, never cuts the risk down). Each call stores risk_multiplier, risk_usd and confidence_reason.',
+      'Auto-disarm on equity/drawdown is OFF. Baseline = Account A live equity when armed/reset; floor = baseline (zero drawdown). Account A keeps trading until the operator disarms it by hand or a global STOP is sent. Only manual positions block new bot trades; manual trades are never flattened.',
+      'NO Account B limits on Account A: no -$5 day stop, no $7 hard stop, no $995 floor, no $4 max open risk guard.',
+      'Manual phone trades on Account A are NEVER closed. If Account A has a position the bot did not open, leave it alone and send no new trade on Account A while it is open.',
+      'Every live order on Account A is tagged Account A with its own journal id live-1001-<paper call id> and its own realized PnL.',
+    ].join('\n'));
+    setText('liveA-checks', (armingA.list || []).map(function (it) { return (it.ok ? '✓ ' : '✗ ') + it.label + ' — ' + (it.detail || ''); }).join('\n') + '\n' + (liveA.armed === true ? '✓ ARMED LIVE for Account A now' : '✗ NOT ARMED for Account A now'));
+
+    var caps = data.caps || {};
+    setText('caps-box', [
+      'Account B: #' + (caps.account_number || '1002') + ' (' + (caps.account_id || '') + ') — trades live with the Account B limits below (20% power size rule cut to fit room). Account A trades live separately with auto-disarm on equity/drawdown OFF: baseline and floor stored at the current equity (zero drawdown), keeps trading until the operator disarms it by hand (fixed $5 base risk × confidence 1x/1.5x/2x, up to $10, no per-trade risk cap, one position; no 1002 day stop / hard stop / $995 floor on 1001; room guard uses Vest max_drawdown_limit; manual phone trades on 1001 are never flattened).',
+      'One live trade at a time · one live order only from the server 5m loop take call (live intent) · executed only through the signed-in Vest ticket DOM (page sends POST /v3/positions/open).',
+      'Per-trade risk: NO cap · no max open risk guard.',
+      'Size: ' + (caps.size_formula || 'base order value = 20% of (50 x equity) = 10x equity; lots = base order value / entry price, rounded DOWN; cut lots if lots x stop distance > room (equity - floor); never send if risk at stop > room') + '. Power 20% · leverage 50x · multiplier 10x · lot step ' + (caps.lot_step || 0.0001) + '.',
+      'No daily loss stop and no hard stop (removed). The bot holds through a drawdown so a move can come back.',
+      'ONLY account boundary: equity at/below the floor ($' + (caps.equity_floor_usd !== undefined && caps.equity_floor_usd !== null ? caps.equity_floor_usd : 995).toFixed(2) + ' on Account B; baseline - $40 on Account A) -> disarm that account and flatten ONLY the trade the bot opened (Close own position, never Flatten All). The floor also triggers while flat, and the account does not auto re-arm after a floor hit.',
+      'STOP / OFF in extension or dashboard disarms live at once and NEVER flattens positions. No auto-flatten-all. Open trades keep their attached bracket.',
+      'Bracket: ' + (caps.bracket || 'market entry with attached take-profit and stop-loss market triggers on the Vest ticket') + '. If bracket fails, close own position at once (own Close button, never Flatten All).',
+      'Paper calls keep recording exactly as now (same 5m loop, learned filters and side weights). Live orders are tagged live with Account B, lots, entry, stop, target and paper call id; journal gets a live_trade entry with reason.',
+      'Entry window: ' + (caps.entry_window_ny || 'market open; no new entries in last 2 minutes before 16:00 ET') + '.',
+    ].join('\n'));
+
+    var mem = data.memory || {};
+    setText('memory-meta', 'daily ' + ((mem.daily_summary && mem.daily_summary.date_ny) || 'none yet') + ' · super built ' + ((mem.super_summary && mem.super_summary.generated_at) || 'not yet'));
+    setText('mem-daily', pretty(mem.daily_summary || {}));
+    setText('mem-super', pretty(mem.super_summary || {}));
+    setText('mem-last', pretty(mem.last_day_trades || {}));
+
+    document.getElementById('data-root').textContent = data.data_root || 'data';
+    var rules = data.rules || {};
+    setText('rules-meta', 'rules.md loaded: ' + (rules.rules_loaded === true ? 'yes' : 'NO') + ' · sha256 ' + String(rules.rules_sha256 || '').slice(0, 12));
+    document.getElementById('rules').innerHTML =
+      '<p><b>Alert window:</b> whole market week — Sunday 18:00 ET to Friday 16:00 ET, skipping only the daily 16:00–18:00 ET break; closed 1m candles only. Day resets at 16:00 ET; positions flat at 16:00 ET; no new entries in the last 2 minutes before 16:00 ET.</p>' +
+      '<p><b>Alert engine:</b> FVG (gap ≥ ' + esc(rules.fvg_atr_multiple) + ' × ATR14), same-day pre-market high/low (built 04:00–09:30 NY, available whole NY day 04:00–16:00 ET), round 100 levels; one active alert; re-arm ' + esc(rules.rearm_bars) + ' / release ' + esc(rules.active_release_bars) + ' untouched closes.</p>' +
+      '<p><b>Model decision:</b> strict JSON only <span class="mono">action, side, entry_type, entry, stop, target, lot, reason</span>; invalid/late/error = skip. Trading is allowed in any session; the model judges the chart on merits and must SKIP when spread is wide vs recent candle range or price is thin/choppy around the level. Prompt includes live bid/ask/spread if captured, else says unavailable, plus the current per-trade risk cap.</p>' +
+      '<p><b>Framework:</b> 15m/5m/1m read; 1.5–2×ATR stop beyond level; TP 1.5× stop distance; skip unclear/wide spread/thin/choppy/unsure.</p>' +
+      '<p><b>Memory:</b> rules.md + daily summary + super summary + last day’s trades go into every prompt.</p>' +
+      '<p><b>Execution:</b> Accounts 1002 and 1001 LIVE when ARMED (one trade per account; Account B: 20% power size rule cut to fit the room; Account A + new paper calls: fixed $5 base risk × confidence 1x/1.5x/2x, up to $10; no per-trade risk cap, no day stop, no hard stop, Account B floor $995 (on the floor disarm and flatten only the bot-opened trade); Account A auto-disarm on equity/drawdown OFF (floor = baseline, zero drawdown; keeps trading until manual disarm); stop+target bracket). Old 1m alert decisions stay PAPER ONLY. STOP/OFF/dashboard STOP disarm only and never flatten. Paper calls keep recording for learning.</p>';
+  }
+
+  function refresh() {
+    fetch('/api/state', { cache: 'no-store' })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (!data || !data.ok) throw new Error('bad state');
+        state = data;
+        document.getElementById('offline').hidden = true;
+        document.getElementById('srv').className = 'srv online';
+        document.getElementById('srv').textContent = 'Local server online · :5288';
+        document.getElementById('updated').textContent = 'updated ' + shortTime(data.server_time);
+        renderSummary(data);
+        renderPaper(data.paper);
+        renderScorecard(data.scorecard, data.alerts);
+        renderAccounts(data.accounts);
+        renderAlerts(data.alerts);
+        refreshTrendForward();
+        refreshEma02();
+      })
+      .catch(function (err) {
+        document.getElementById('offline').hidden = false;
+        document.getElementById('srv').className = 'srv offline';
+        document.getElementById('srv').textContent = 'Server offline';
+        document.getElementById('updated').textContent = String((err && err.message) || err);
+      });
+  }
+
+  document.getElementById('refresh').addEventListener('click', refresh);
+  document.getElementById('live-stop').addEventListener('click', function () {
+    var msg = document.getElementById('live-stop-msg');
+    if (msg) msg.textContent = 'Sending STOP / disarm…';
+    fetch('/api/engine/stop', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reason: 'dashboard_stop_button' }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (msg) msg.textContent = d && d.ok ? 'Live trading disarmed. No position flattened; open trade keeps its bracket.' : 'STOP failed: ' + ((d && d.error) || 'server error');
+        refresh();
+      })
+      .catch(function (e) { if (msg) msg.textContent = 'STOP failed: ' + ((e && e.message) || e); });
+  });
+  refresh();
+  setInterval(refresh, 5000);
+})();
+</script>
+</body>
+</html>

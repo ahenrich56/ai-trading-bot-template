@@ -1,0 +1,18 @@
+{
+  "_comment": "EXAMPLE only. This shows the shape of data/memory/super-summary.json, which the bot rebuilds at engine START from daily summaries and the scorecard. Do not copy example numbers as real results. To seed your own notes, copy a file named super-summary.json into knowledge/memory/ before first start.",
+  "generated_at": "2026-01-15T21:10:00.000Z",
+  "source": "example",
+  "days_count": 0,
+  "trades": 0,
+  "wins": 0,
+  "losses": 0,
+  "win_rate": null,
+  "avg_r": null,
+  "total_pnl": 0,
+  "by_day": [],
+  "unarchived_closed_trades": 0,
+  "lessons": [
+    "Example lesson: follow the rules file and skip unclear setups.",
+    "Example lesson: never widen or remove a stop."
+  ]
+}

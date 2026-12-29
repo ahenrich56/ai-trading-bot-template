@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Vest Opening Bot - Stage 3 (Guarded Account A)",
+  "version": "0.3.1",
+  "description": "Vest reference broker adapter: candle alerts, model decision layer, memory/scorecard, and guarded execution via the signed-in Vest ticket UI with hard caps. Defaults to dry run / paper mode.",
+  "permissions": [],
+  "host_permissions": [
+    "https://next.vestmarkets.com/*",
+    "https://api-gateway.hz.vestmarkets.com/*",
+    "http://127.0.0.1:5288/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://next.vestmarkets.com/*"],
+      "js": ["page-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://next.vestmarkets.com/*"],
+      "js": ["lib/risk.js", "lib/executor.js", "lib/engine.js", "lib/chart.js", "lib/navguard.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["panel.css"],
+      "matches": ["https://next.vestmarkets.com/*"]
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

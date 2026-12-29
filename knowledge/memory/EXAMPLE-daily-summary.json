@@ -1,0 +1,18 @@
+{
+  "_comment": "EXAMPLE only. This shows the shape of data/memory/daily-summary.json, which the bot writes at 16:05 ET after the 16:00 ET trading-day reset. Do not copy example numbers as real results. To seed your own notes, copy a file named daily-summary.json into knowledge/memory/ before first start.",
+  "date_ny": "2026-01-15",
+  "generated_at": "2026-01-15T21:05:00.000Z",
+  "written_at_ny": "16:05",
+  "trades": 0,
+  "wins": 0,
+  "losses": 0,
+  "win_rate": null,
+  "avg_r": null,
+  "realized_pnl": 0,
+  "alerts": 0,
+  "decisions": 0,
+  "skipped": 0,
+  "test_trades": 0,
+  "trades_list": [],
+  "notes": "Example note. Replace with your own daily notes."
+}

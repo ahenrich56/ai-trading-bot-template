@@ -1,0 +1,23 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Runtime data, logs, screenshots, charts and ledgers (never commit)
+data/
+VestBotVault/
+*.log
+*.tmp
+*.tmp-*
+review/
+
+# Node and OS files
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Local browser/test artifacts
+coverage/
+playwright-report/
+test-results/

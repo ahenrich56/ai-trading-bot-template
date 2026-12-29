@@ -1,0 +1,16 @@
+{
+  "name": "vest-bot-template",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pluggable trading bot starter template: paper simulation loop, risk and sizing, trade management, AI decision layer, memory graph, Obsidian vault writer and local dashboard. Paper by default; no live capital needed.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.6.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "start:mock": "node --env-file-if-exists=.env server.mjs",
+    "test": "node tests/run-all.cjs"
+  }
+}
